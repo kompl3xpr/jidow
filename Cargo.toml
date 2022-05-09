@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "jidow-core",
+    "jidow-script",
+    "jidow"
+]
