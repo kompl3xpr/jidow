@@ -22,8 +22,8 @@ pub enum KeyCode {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum MousePart {
+pub enum MouseButton {
     Left,
     Right,
-    Scroll,
+    Wheel,
 }

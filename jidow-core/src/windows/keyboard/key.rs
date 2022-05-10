@@ -1,16 +1,16 @@
 use windows_sys::Win32::UI::Input::KeyboardAndMouse as km;
-use crate::{KeyCode, MousePart};
+use crate::KeyCode;
 
 #[derive(PartialEq, Eq, Clone, Copy)]
-pub(super) struct WindowsKeyCode(u16);
+pub(super) struct VirtualKey(u16);
 
-impl WindowsKeyCode {
+impl VirtualKey {
     pub fn inner(self) -> u16 {
         self.0
     }
 }
 
-impl From<KeyCode> for WindowsKeyCode {
+impl From<KeyCode> for VirtualKey {
     fn from(keycode: KeyCode) -> Self {
         match keycode {
             KeyCode::Key1 => Self(km::VK_1),
@@ -109,22 +109,3 @@ impl From<KeyCode> for WindowsKeyCode {
     }
 }
 
-
-#[derive(PartialEq, Eq, Clone, Copy)]
-pub(super) struct WindowsMousePart(u16);
-
-impl WindowsMousePart {
-    pub fn inner(self) -> u16 {
-        self.0
-    }
-}
-
-impl From<MousePart> for WindowsMousePart {
-    fn from(part: crate::MousePart) -> Self {
-        match part {
-            MousePart::Left => Self(km::VK_SCROLL),
-            MousePart::Right => todo!(),
-            MousePart::Scroll => todo!(),
-        }
-    }
-}
