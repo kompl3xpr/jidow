@@ -28,7 +28,7 @@ pub fn native_commands() -> Box<dyn Commands> {
 }
 #[cfg(target_os = "macos")]
 pub fn native_commands() -> Box<dyn Commands> {
-    todo!("Mac OS will be supported later!")
+    todo!("macOS will be supported later!")
 }
 
 pub trait Cursor {
