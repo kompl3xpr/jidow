@@ -1,48 +1,14 @@
 # `Jidow`
 
-A mouse & keyboard automation software.
+A lightweight and easy-to-use mouse & keyboard automation tool.
 
-## Expected Features
+## Features(maybe not implemented)
 
 - Pure Rust
-
-- Lightweight and simple
-- Saves DSL files in a specified format
+- Lightweight & simple
+- Script management system
 - Multi-Platform
-- Third-Party localization support
+- Official support for Chinese & English
+- Third-Party-friendly localization interface
 - GUI editor and executor
-- Customizable hotkey bindings for running, pausing and stopping
-
-## Crates
-
-`jidow-core`
-
-`jidow-script`
-
-`jidow`
-
-## Development Progress
-
-### Core
-
-- [ ] Encapsulation of Platform Differences
-- [ ] Interpreter Runner with Settings
-- [ ] Other
-
-### DSL
-
-- [ ] Front-End
-- [ ] Interpreter
-- [ ] Standard Environment
-- [ ] Other
-
-### GUI
-
-- [ ] Editor
-- [ ] Executor
-- [ ] Other
-
-### Other
-
-- [ ] Chinese & English Documentation
-- [ ] Other
+- Customizable hotkey bindings for script execution
