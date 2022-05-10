@@ -1,5 +1,5 @@
-use windows_sys::Win32::UI::Input::KeyboardAndMouse as km;
 use crate::KeyCode;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse as km;
 
 #[derive(PartialEq, Eq, Clone, Copy)]
 pub(super) struct VirtualKey(u16);
@@ -108,4 +108,3 @@ impl From<KeyCode> for VirtualKey {
         }
     }
 }
-

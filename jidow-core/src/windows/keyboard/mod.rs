@@ -1,10 +1,12 @@
 mod key;
-use super::send_input;
 use crate::key::KeyCode;
 use key::VirtualKey;
 use km::INPUT;
-use std::{mem::MaybeUninit, ptr::addr_of_mut};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse as km;
+use std::{
+    mem::{size_of, MaybeUninit},
+    ptr::addr_of_mut,
+};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{self as km, SendInput};
 
 pub(super) enum KeyboardAction {
     KeyDown,
@@ -25,6 +27,10 @@ pub fn input(text: &str) -> bool {
 
 pub fn press(key: crate::KeyCode) -> bool {
     down(key) && up(key)
+}
+
+pub(super) unsafe fn send_input(input: &INPUT) -> bool {
+    SendInput(1, input as *const _, size_of::<INPUT>() as i32) == 1
 }
 
 pub(super) fn input_keyboard(key: KeyCode, act: KeyboardAction) -> bool {
