@@ -94,13 +94,14 @@ Call -> Symbol Args.
 ## Transformed for LL(1)
 
 ```
-Stmt -> Block|ForLoop|Cond|WhileLoop|LetBe|SetTo.
+Stmt -> Block|ForLoop|Cond|WhileLoop|LetBe|SetTo|ExprStmt.
 End -> nextln.
 
 LetBe -> _let_ Symbol _be_ Expr End.
 SetTo -> _set_ Symbol _to_ Expr End.
 ForLoop -> _for_ _each_ ident _in_ Expr _do_ Block.
 WhileLoop -> _while_ Expr _do_ Block.
+ExprStmt -> Expr End.
 
 Cond -> Cond_1 Cond_2.
 Cond_1 -> _if_ Expr _do_ Block.
@@ -110,4 +111,3 @@ Cond_2 -> _else_ Cond_3|.
 Stmts -> Stmt Stmts|.
 Block -> l__ Stmts r__.
 ```
-
