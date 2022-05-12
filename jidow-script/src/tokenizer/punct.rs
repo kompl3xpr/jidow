@@ -16,6 +16,10 @@ impl<'src> Tokenizer<'src> {
                     ">" | "<" => state.push('='),
                     _ => break,
                 },
+                '-' => match state.as_str() {
+                    "-" => state.push('-'),
+                    _ => break,
+                }
                 _ => break,
             }
             self.next_char();
@@ -24,6 +28,7 @@ impl<'src> Tokenizer<'src> {
         match state.as_str() {
             "<=" => Ok(self.success(Punct(Leq))),
             ">=" => Ok(self.success(Punct(Geq))),
+            "--" => Ok(self.success(Punct(DoubleMinus))),
             "*" => Ok(self.success(Punct(Asterisk))),
             "/" => Ok(self.success(Punct(Slash))),
             "=" => Ok(self.success(Punct(Eq))),

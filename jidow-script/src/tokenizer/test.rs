@@ -6,7 +6,7 @@ const EXAMPLE: &str = r#"
 
 let c be Screen.pixel(Cursor.position)
 if c.darker_than #080808 do
-    Cursor.set_position [123, 456]
+    Cursor.set_position {123, 456}
 else do
     left_click 2
     sleep $100ms
@@ -18,7 +18,7 @@ else do
 let img be Image.open "\\a.png"
 let positions be Srceen.find img
 for_each pos in positions do
-    Cursor.set_position [pos.x, 0]
+    Cursor.set_position {pos.x, 0}
     right_press
     sleep $500ms
 
@@ -129,4 +129,5 @@ fn other() {
         Token::Duration(Duration::from_millis(1800 * 1000 + 1)),
         "$30m1ms",
     );
+    panic!()
 }

@@ -64,7 +64,7 @@ impl<'a> Tokenizer<'a> {
         }
     }
 
-    pub fn try_tokenize(&mut self) -> Result<Vec<TokenInfo>, LexcialError> {
+    pub(crate) fn try_tokenize(&mut self) -> Result<Vec<TokenInfo>, LexcialError> {
         let mut tokens = vec![TokenInfo::new(Token::ScopeBegin, 0, 0)];
         let mut last_indent: Option<TokenInfo> = None;
         let mut indent_stack: Vec<i32> = vec![0];

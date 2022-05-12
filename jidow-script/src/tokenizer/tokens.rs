@@ -42,6 +42,7 @@ pub enum Keyword {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Punct {
+    DoubleMinus,
     Asterisk,
     Slash,
     Eq, // =
