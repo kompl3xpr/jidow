@@ -30,6 +30,7 @@ pub enum ErrorInfo {
     UnexpectedCharInDurationState(char),
 
     TabAsIndent,
+    IndentNotWithFourBlank,
 }
 
 impl Display for LexcialError {

@@ -4,6 +4,11 @@ use std::time::Duration;
 pub enum Token {
     Space,
     Indent(u32),
+
+    StmtEnd,
+    ScopeBegin,
+    ScopeEnd,
+
     Ident(String),
     Str(String),
     Integer(u32),

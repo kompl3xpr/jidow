@@ -1,9 +1,5 @@
-use std::time::Duration;
-
-use nom::AsChar;
-
 use super::{error::ErrorInfo, tokens::Token, ErrorInfo::*, LexcialError, TokenInfo, Tokenizer};
-
+use std::time::Duration;
 pub(super) enum SpaceState {
     Indent(u32),
     Other,
@@ -82,7 +78,7 @@ impl<'src> Tokenizer<'src> {
         self.ignore_last();
         let mut state: usize = 0;
         while let Some(chr) = self.peek_char() {
-            if chr.is_hex_digit() {
+            if chr.is_ascii_hexdigit() {
                 if state == 6 {
                     return Err(self.fail(UnexpectedCharInHexColorState(chr)));
                 }

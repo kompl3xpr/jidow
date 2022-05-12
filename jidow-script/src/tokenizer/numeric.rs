@@ -1,8 +1,5 @@
-use nom::AsChar;
-
-use crate::tokenizer::error::ErrorInfo;
-
 use super::{tokens::Token, ErrorInfo::*, LexcialError, TokenInfo, Tokenizer};
+use crate::tokenizer::error::ErrorInfo;
 
 pub(super) enum State {
     Zero,
@@ -41,12 +38,12 @@ impl<'src> Tokenizer<'src> {
                     State::Zero => State::Hex,
                     _ => return error(c),
                 },
-                c if c.is_dec_digit() => match state {
+                '2'..='9' => match state {
                     State::Zero => State::Dec,
                     State::Bin => return error(c),
                     dec_hex_float => dec_hex_float,
                 },
-                c if c.is_hex_digit() => match state {
+                c if c.is_ascii_hexdigit() => match state {
                     State::Hex => State::Hex,
                     _ => return error(c),
                 },
