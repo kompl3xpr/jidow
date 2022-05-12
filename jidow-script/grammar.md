@@ -21,7 +21,7 @@ AddSubOp -> add|sub.
 LogOp -> land|lor.
 CmpOp -> leq|geq|eq|lt|gt.
 
-Atom -> true|false|num|str|arr|ident|lparen Expr rparen.
+Atom -> _true_|_false_|num|str|arr|ident|lparen Expr rparen.
 Access -> Expr2 access ident.
 Index -> Expr3 lbrkt Expr rbrkt.
 

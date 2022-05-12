@@ -10,7 +10,7 @@ use super::{
 impl<'src> Tokenizer<'src> {
     pub(super) fn punct_state(&mut self, init: char) -> Result<TokenInfo, LexcialError> {
         let mut state = String::from(init);
-        while let Some(chr) = self.peak_char() {
+        while let Some(chr) = self.peek_char() {
             match chr {
                 '=' => match state.as_str() {
                     ">" | "<" => state.push('='),
@@ -22,22 +22,23 @@ impl<'src> Tokenizer<'src> {
         }
 
         match state.as_str() {
-            "<=" => self.ok_then(|_| Ok(Punct(Leq))),
-            ">=" => self.ok_then(|_| Ok(Punct(Geq))),
-            "*" => self.ok_then(|_| Ok(Punct(Asterisk))),
-            "/" => self.ok_then(|_| Ok(Punct(Slash))),
-            "=" => self.ok_then(|_| Ok(Punct(Eq))),
-            "<" => self.ok_then(|_| Ok(Punct(Lt))),
-            ">" => self.ok_then(|_| Ok(Punct(Gt))),
-            "(" => self.ok_then(|_| Ok(Punct(LParen))),
-            ")" => self.ok_then(|_| Ok(Punct(RParen))),
-            "[" => self.ok_then(|_| Ok(Punct(LBracket))),
-            "]" => self.ok_then(|_| Ok(Punct(RBracket))),
-            "+" => self.ok_then(|_| Ok(Punct(Plus))),
-            "-" => self.ok_then(|_| Ok(Punct(Minus))),
-            "%" => self.ok_then(|_| Ok(Punct(Percent))),
-            "^" => self.ok_then(|_| Ok(Punct(Caret))),
-            "." => self.ok_then(|_| Ok(Punct(Period))),
+            "<=" => Ok(self.success(Punct(Leq))),
+            ">=" => Ok(self.success(Punct(Geq))),
+            "*" => Ok(self.success(Punct(Asterisk))),
+            "/" => Ok(self.success(Punct(Slash))),
+            "=" => Ok(self.success(Punct(Eq))),
+            "<" => Ok(self.success(Punct(Lt))),
+            ">" => Ok(self.success(Punct(Gt))),
+            "(" => Ok(self.success(Punct(LParen))),
+            ")" => Ok(self.success(Punct(RParen))),
+            "[" => Ok(self.success(Punct(LBracket))),
+            "]" => Ok(self.success(Punct(RBracket))),
+            "+" => Ok(self.success(Punct(Plus))),
+            "-" => Ok(self.success(Punct(Minus))),
+            "%" => Ok(self.success(Punct(Percent))),
+            "^" => Ok(self.success(Punct(Caret))),
+            "." => Ok(self.success(Punct(Period))),
+            "," => Ok(self.success(Punct(Comma))),
             _ => Err(self.fail(UnexpectedCharInPunctuationState(init))),
         }
     }

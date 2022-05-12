@@ -2,9 +2,9 @@ use std::{error::Error, fmt::Display};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct LexcialError {
-    pub(super)line: usize,
-    pub(super)column: usize,
-    pub(super)info: ErrorInfo,
+    pub(super) line: usize,
+    pub(super) col: usize,
+    pub(super) info: ErrorInfo,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -19,8 +19,17 @@ pub enum ErrorInfo {
 
     UnexpectedCharInPunctuationState(char),
 
+    InvalidCharToEscapeInString(char),
     EmptyInStringState,
     UnexpectedCharInStringState(char),
+
+    EmptyInHexColorState,
+    UnexpectedCharInHexColorState(char),
+
+    EmptyInDurationState,
+    UnexpectedCharInDurationState(char),
+
+    TabAsIndent,
 }
 
 impl Display for LexcialError {
@@ -31,4 +40,4 @@ impl Display for LexcialError {
     }
 }
 
-impl Error for LexcialError { }
+impl Error for LexcialError {}

@@ -2,11 +2,11 @@ use std::time::Duration;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Token {
-    NewLine,
+    Space,
     Indent(u32),
     Ident(String),
     Str(String),
-    Integer(i32),
+    Integer(u32),
     Float(f64),
     HexColor(u32),
     Duration(Duration),
@@ -18,6 +18,8 @@ pub enum Token {
 pub enum Keyword {
     And,
     Be,
+    Break,
+    Continue,
     Do,
     Else,
     False,
@@ -51,4 +53,5 @@ pub enum Punct {
     Percent,
     Caret,
     Period,
+    Comma,
 }
