@@ -19,7 +19,7 @@ pub enum Token {
     Punct(Punct),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Keyword {
     And,
     Be,
@@ -40,7 +40,7 @@ pub enum Keyword {
     While,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Punct {
     DoubleMinus,
     Asterisk,

@@ -129,5 +129,4 @@ fn other() {
         Token::Duration(Duration::from_millis(1800 * 1000 + 1)),
         "$30m1ms",
     );
-    panic!()
 }

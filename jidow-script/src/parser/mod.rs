@@ -1,103 +1,132 @@
 mod ast;
 mod error;
-use std::marker::PhantomData;
+mod utils;
+mod test;
+
+use std::{
+    marker::PhantomData,
+    ops::{BitAnd, BitOr, BitXor, Shl},
+};
 
 use crate::tokenizer::{tokens::Token, TokenInfo};
 use error::ParseError;
 
+pub(crate) type ParseResult<'a, T> = Result<(T, &'a [TokenInfo]), ParseError>;
+pub(crate) type TokenStream<'a> = &'a [TokenInfo];
+
 pub trait Parser: Sized {
-    type Out;
-
-    fn parse<I>(&mut self, it: &mut I) -> Result<(Self::Out), ParseError>
-    where
-        I: Iterator<Item = TokenInfo>;
-
-    fn or<P: Parser>(self, other: P) -> Or<Self, P> {
-        Or(self, other)
-    }
-
-    fn and<P: Parser>(self, other: P) -> And<Self, P> {
-        And(self, other)
-    }
-
-    fn map<U, F: FnMut(Self::Out) -> U>(self, f: F) -> Map<Self, F> {
+    type Output;
+    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output>;
+    fn map<U, F: FnMut(Self::Output) -> U>(self, f: F) -> Map<Self, F> {
         Map(self, f)
     }
-
-    fn cmb(self) -> Combinable<Self> {
+    fn c(self) -> Combinable<Self> {
         Combinable(self)
     }
 }
 
-pub struct Or<A, B>(A, B);
-impl<A, B, O> Parser for Or<A, B>
+pub struct Or<P: Parser, Q: Parser>(P, Q);
+impl<P, Q, O> Parser for Or<P, Q>
 where
-    A: Parser<Out = O>,
-    B: Parser<Out = O>,
+    P: Parser<Output = O>,
+    Q: Parser<Output = O>,
 {
-    type Out = O;
-
-    fn parse<I>(&mut self, it: &mut I) -> Result<(Self::Out), ParseError>
-    where
-        I: Iterator<Item = TokenInfo>,
-    {
-        match self.0.parse(it) {
+    type Output = O;
+    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
+        match self.0.parse(tokens) {
             Ok(result) => Ok(result),
-            _ => self.1.parse(it),
+            _ => self.1.parse(tokens),
         }
     }
 }
 
-pub struct And<A, B>(A, B);
-impl<A: Parser, B: Parser> Parser for And<A, B> {
-    type Out = (A::Out, B::Out);
-
-    fn parse<I>(&mut self, it: &mut I) -> Result<(Self::Out), ParseError>
-    where
-        I: Iterator<Item = TokenInfo>,
-    {
-        Ok((self.0.parse(it)?, self.1.parse(it)?))
+pub struct And<P: Parser, Q: Parser>(P, Q);
+impl<P: Parser, Q: Parser> Parser for And<P, Q> {
+    type Output = (P::Output, Q::Output);
+    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
+        let (out1, rest1) = self.0.parse(tokens)?;
+        let (out2, rest2) = self.1.parse(rest1)?;
+        Ok(((out1, out2), rest2))
     }
 }
 
-pub struct Map<T, F>(T, F);
-impl<T: Parser, F, U> Parser for Map<T, F>
+pub struct Then<P: Parser, Q: Parser>(P, Q);
+impl<P: Parser, Q: Parser> Parser for Then<P, Q> {
+    type Output = Q::Output;
+    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
+        let (_, rest1) = self.0.parse(tokens)?;
+        let (out2, rest2) = self.1.parse(rest1)?;
+        Ok((out2, rest2))
+    }
+}
+
+pub struct With<P: Parser, Q: Parser>(P, Q);
+impl<P: Parser, Q: Parser> Parser for With<P, Q> {
+    type Output = P::Output;
+    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
+        let (out1, rest1) = self.0.parse(tokens)?;
+        let (out2, rest2) = self.1.parse(rest1)?;
+        Ok((out1, rest2))
+    }
+}
+
+pub struct Map<P: Parser, F>(P, F);
+impl<P: Parser, F, U> Parser for Map<P, F>
 where
-    F: FnMut(T::Out) -> U,
+    F: FnMut(P::Output) -> U,
 {
-    type Out = U;
-    fn parse<I>(&mut self, it: &mut I) -> Result<(Self::Out), ParseError>
-    where
-        I: Iterator<Item = TokenInfo>,
-    {
-        self.0.parse(it).map(&mut self.1)
+    type Output = U;
+    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
+        self.0
+            .parse(tokens)
+            .map(|(out, tokens)| ((self.1)(out), tokens))
     }
 }
 
-pub struct Combinable<P>(P);
+pub struct Combinable<P: Parser>(P);
 
 impl<P: Parser> Parser for Combinable<P> {
-    type Out = P::Out;
-    fn parse<I>(&mut self, it: &mut I) -> Result<(Self::Out), ParseError>
-    where
-        I: Iterator<Item = TokenInfo>,
-    {
-        self.0.parse(it)
+    type Output = P::Output;
+    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
+        self.0.parse(tokens)
     }
 }
 
-impl<P: Parser, Q: Parser> std::ops::BitOr<Q> for Combinable<P> {
+impl<P, Q, O> BitOr<Q> for Combinable<P>
+where
+    P: Parser<Output = O>,
+    Q: Parser<Output = O>,
+{
     type Output = Combinable<Or<P, Q>>;
-
     fn bitor(self, rhs: Q) -> Self::Output {
-        Combinable(self.0.or(rhs))
+        Or(self.0, rhs).c()
     }
 }
 
-impl<P: Parser, Q: Parser> std::ops::BitAnd<Q> for Combinable<P> {
+impl<P: Parser, Q: Parser> BitAnd<Q> for Combinable<P> {
     type Output = Combinable<And<P, Q>>;
-
     fn bitand(self, rhs: Q) -> Self::Output {
-        Combinable(self.0.and(rhs))
+        And(self.0, rhs).c()
+    }
+}
+
+impl<P: Parser, Q: Parser> BitXor<Q> for Combinable<P> {
+    type Output = Combinable<Then<P, Q>>;
+    fn bitxor(self, rhs: Q) -> Self::Output {
+        Then(self.0, rhs).c()
+    }
+}
+
+impl<P: Parser, Q: Parser> Shl<Q> for Combinable<P> {
+    type Output = Combinable<With<P, Q>>;
+    fn shl(self, rhs: Q) -> Self::Output {
+        With(self.0, rhs).c()
+    }
+}
+
+impl<O, F: FnMut(TokenStream) -> ParseResult<O>> Parser for F {
+    type Output = O;
+    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
+        self(tokens)
     }
 }

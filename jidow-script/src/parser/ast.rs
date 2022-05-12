@@ -1,3 +1,6 @@
+use std::time::Duration;
+
+#[derive(Debug)]
 pub enum Stmt {
     Block(Vec<Stmt>),
     ForLoop {
@@ -13,21 +16,19 @@ pub enum Stmt {
         cond: Box<Expr>,
         body: Vec<Stmt>,
     },
-    LetBe {
-        left: Box<Expr>,
-        right: Box<Expr>,
-    },
-    SetTo {
-        left: Box<Expr>,
-        right: Box<Expr>,
-    },
+    LetBe(Box<Expr>, Box<Expr>),
+    SetTo(Box<Expr>, Box<Expr>),
     ExprStmt(Box<Expr>),
     Break,
     Continue,
     None,
 }
 
+#[derive(Debug)]
 pub enum Expr {
+    HexColor(u32),
+    Duration(Duration),
+
     LitInt(u32),
     LitFloat(f64),
     LitStr(String),
