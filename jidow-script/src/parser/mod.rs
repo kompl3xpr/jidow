@@ -1,7 +1,7 @@
 #![allow(unused)]
 
 mod ast;
-mod basic;
+mod base;
 mod error;
 mod expr;
 mod macros;

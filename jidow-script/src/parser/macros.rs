@@ -29,26 +29,26 @@ macro_rules! combine {
     };
 
     ([] @$x:ident $($other:tt)*) => {
-        $crate::combine!([$crate::parser::basic::KeywordP($x).c()] $($other)*)
+        $crate::combine!([$crate::parser::base::KeywordP($x).c()] $($other)*)
     };
     ([] .$x:ident $($other:tt)*) => {
-        $crate::combine!([$crate::parser::basic::PunctP($x).c()] $($other)*)
+        $crate::combine!([$crate::parser::base::PunctP($x).c()] $($other)*)
     };
     ([] [$x:expr] $($other:tt)*) => {
-        $crate::combine!([$crate::parser::basic::Return($x).c()] $($other)*)
+        $crate::combine!([$crate::parser::base::Return($x).c()] $($other)*)
     };
     ([] $x:ident $($other:tt)*) => {
         $crate::combine!([$x.c()] $($other)*)
     };
 
     ([$($out:tt)*] @$x:ident $($other:tt)*) => {
-        $crate::combine!([$($out)* $crate::parser::basic::KeywordP($x)] $($other)*)
+        $crate::combine!([$($out)* $crate::parser::base::KeywordP($x)] $($other)*)
     };
     ([$($out:tt)*] .$x:ident $($other:tt)*) => {
-        $crate::combine!([$($out)* $crate::parser::basic::PunctP($x)] $($other)*)
+        $crate::combine!([$($out)* $crate::parser::base::PunctP($x)] $($other)*)
     };
     ([$($out:tt)*] [$x:expr] $($other:tt)*) => {
-        $crate::combine!([$($out)* $crate::parser::basic::Return($x)] $($other)*)
+        $crate::combine!([$($out)* $crate::parser::base::Return($x)] $($other)*)
     };
     ([$($out:tt)*] $x:ident $($other:tt)*) => {
         $crate::combine!([$($out)* $x] $($other)*)
@@ -67,10 +67,10 @@ macro_rules! combine {
         $crate::combine!([$($out)*.c() <<] $($other)*)
     };
     ([$($out:tt)*] <m> $f:ident $($other:tt)*) => {
-        $crate::combine!([$($out)*.c() .map($f)] $($other)*)
+        $crate::combine!([$($out)*.map($f)] $($other)*)
     };
     ([$($out:tt)*] <m> |$arg:tt| $body:block $($other:tt)*) => {
-        $crate::combine!([$($out)*.c() .map(|$arg| $body)] $($other)*)
+        $crate::combine!([$($out)*.map(|$arg| $body)] $($other)*)
     };
     ([$($out:tt)*] ($($block: tt)*) $($other:tt)*) => {{
         let inner = $crate::combine!([] $($block)*);
