@@ -1,7 +1,7 @@
 use super::{
     tokens::{
         Punct::*,
-        Token::{self, *},
+        Token::*,
     },
     ErrorInfo::*,
     LexcialError, TokenInfo, Tokenizer,

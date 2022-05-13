@@ -1,5 +1,5 @@
-use super::{error::ErrorInfo, tokens::Token, ErrorInfo::*, LexcialError, TokenInfo, Tokenizer};
-use std::time::Duration;
+use super::{tokens::Token, ErrorInfo::*, LexcialError, TokenInfo, Tokenizer};
+
 pub(super) enum SpaceState {
     Indent(u32),
     Other,
@@ -93,6 +93,6 @@ impl<'src> Tokenizer<'src> {
         if state != 6 {
             return Err(self.fail(EmptyInHexColorState));
         }
-        self.success_then(|mut s| Ok(Token::HexColor(u32::from_str_radix(&s, 16).unwrap())))
+        self.success_then(|s| Ok(Token::HexColor(u32::from_str_radix(&s, 16).unwrap())))
     }
 }

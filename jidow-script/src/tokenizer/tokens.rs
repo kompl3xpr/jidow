@@ -52,6 +52,8 @@ pub enum Punct {
     RParen,
     LBracket, // [
     RBracket,
+    LBrace, // {
+    RBrace,
     Plus,
     Minus,
     Leq,

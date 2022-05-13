@@ -1,7 +1,12 @@
+#![allow(unused)]
+
 mod ast;
+mod macros;
 mod error;
-mod utils;
+mod basic;
 mod test;
+mod expr;
+mod stmt;
 
 use std::{
     marker::PhantomData,
@@ -32,6 +37,7 @@ where
     Q: Parser<Output = O>,
 {
     type Output = O;
+    #[inline(always)]
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         match self.0.parse(tokens) {
             Ok(result) => Ok(result),
@@ -43,6 +49,7 @@ where
 pub struct And<P: Parser, Q: Parser>(P, Q);
 impl<P: Parser, Q: Parser> Parser for And<P, Q> {
     type Output = (P::Output, Q::Output);
+    #[inline(always)]
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         let (out1, rest1) = self.0.parse(tokens)?;
         let (out2, rest2) = self.1.parse(rest1)?;
@@ -53,6 +60,7 @@ impl<P: Parser, Q: Parser> Parser for And<P, Q> {
 pub struct Then<P: Parser, Q: Parser>(P, Q);
 impl<P: Parser, Q: Parser> Parser for Then<P, Q> {
     type Output = Q::Output;
+    #[inline(always)]
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         let (_, rest1) = self.0.parse(tokens)?;
         let (out2, rest2) = self.1.parse(rest1)?;
@@ -63,6 +71,7 @@ impl<P: Parser, Q: Parser> Parser for Then<P, Q> {
 pub struct With<P: Parser, Q: Parser>(P, Q);
 impl<P: Parser, Q: Parser> Parser for With<P, Q> {
     type Output = P::Output;
+    #[inline(always)]
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         let (out1, rest1) = self.0.parse(tokens)?;
         let (out2, rest2) = self.1.parse(rest1)?;
@@ -76,6 +85,7 @@ where
     F: FnMut(P::Output) -> U,
 {
     type Output = U;
+    #[inline(always)]
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         self.0
             .parse(tokens)
@@ -87,6 +97,7 @@ pub struct Combinable<P: Parser>(P);
 
 impl<P: Parser> Parser for Combinable<P> {
     type Output = P::Output;
+    #[inline(always)]
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         self.0.parse(tokens)
     }
@@ -126,6 +137,7 @@ impl<P: Parser, Q: Parser> Shl<Q> for Combinable<P> {
 
 impl<O, F: FnMut(TokenStream) -> ParseResult<O>> Parser for F {
     type Output = O;
+    #[inline(always)]
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         self(tokens)
     }

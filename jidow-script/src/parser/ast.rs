@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum Stmt {
     Block(Vec<Stmt>),
     ForLoop {
@@ -24,7 +24,7 @@ pub enum Stmt {
     None,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum Expr {
     HexColor(u32),
     Duration(Duration),
@@ -33,7 +33,7 @@ pub enum Expr {
     LitFloat(f64),
     LitStr(String),
     LitArr(Vec<Expr>),
-    Symbol(String),
+    Var(String),
     
     True,
     False,

@@ -2,17 +2,15 @@ use std::{error::Error, fmt::Display};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct LexcialError {
-    pub(super) line: usize,
-    pub(super) col: usize,
-    pub(super) info: ErrorInfo,
+    pub line: usize,
+    pub col: usize,
+    pub info: ErrorInfo,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ErrorInfo {
-    EmptyInBeginState,
     UnexpectedCharInBeginState(char),
 
-    EmptyInNumericState,
     UnexpectedCharInNumericState(char),
     FailedToParseFloat(String),
     FailedToParseInteger(String),
@@ -21,7 +19,6 @@ pub enum ErrorInfo {
 
     InvalidCharToEscapeInString(char),
     EmptyInStringState,
-    UnexpectedCharInStringState(char),
 
     EmptyInHexColorState,
     UnexpectedCharInHexColorState(char),
@@ -35,9 +32,7 @@ pub enum ErrorInfo {
 
 impl Display for LexcialError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            _ => todo!(),
-        }
+        writeln!(f, "Ln {}, Col {}: {:?}", self.line, self.col, self.info)
     }
 }
 

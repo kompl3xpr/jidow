@@ -1,8 +1,7 @@
-mod error;
+pub mod error;
 mod test;
 pub mod tokens;
 pub use error::LexcialError;
-use std::cmp::Ordering::*;
 
 use crate::INDENT;
 const NEG_INDENT: i32 = -INDENT;
@@ -13,7 +12,6 @@ use self::{
     tokens::Token,
 };
 use std::{
-    io::{BufRead, BufReader, Read},
     iter::Peekable,
     str::Chars,
 };
@@ -64,7 +62,7 @@ impl<'a> Tokenizer<'a> {
         }
     }
 
-    pub(crate) fn try_tokenize(&mut self) -> Result<Vec<TokenInfo>, LexcialError> {
+    pub fn try_tokenize(&mut self) -> Result<Vec<TokenInfo>, LexcialError> {
         let mut tokens = vec![TokenInfo::new(Token::ScopeBegin, 0, 0)];
         let mut last_indent: Option<TokenInfo> = None;
         let mut indent_stack: Vec<i32> = vec![0];
@@ -73,7 +71,7 @@ impl<'a> Tokenizer<'a> {
             let info = result?;
             match info.token {
                 Token::Space => continue,
-                Token::Indent(n) => {
+                Token::Indent(_) => {
                     last_indent = Some(info);
                     continue;
                 }

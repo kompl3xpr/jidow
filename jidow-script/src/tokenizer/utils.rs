@@ -31,10 +31,6 @@ impl<'src> Tokenizer<'src> {
         self.chars.peek().map(|x| *x)
     }
 
-    pub(super) fn current_pos(&self) -> (usize, usize) {
-        (self.line, self.col)
-    }
-
     pub(super) fn success(&mut self, token: Token) -> TokenInfo {
         let d_col = self.buf.len();
         self.buf.clear();

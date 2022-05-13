@@ -1,3 +1,5 @@
+#![allow(unused)]
+
 use super::Tokenizer;
 use crate::tokenizer::tokens::{Punct, Token};
 use std::time::Duration;
