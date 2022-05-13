@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::{*, ast::Expr};
+use super::{ast::Expr, *};
 use crate::tokenizer::tokens::*;
 
 fn not_empty(tokens: TokenStream) -> ParseResult<()> {

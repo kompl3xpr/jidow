@@ -6,7 +6,7 @@ pub enum Stmt {
     ForLoop {
         item: Box<Expr>,
         iterable: Box<Expr>,
-        body: Vec<Stmt>, 
+        body: Vec<Stmt>,
     },
     Condition {
         arms: Vec<(Expr, Vec<Stmt>)>,
@@ -34,10 +34,10 @@ pub enum Expr {
     LitStr(String),
     LitArr(Vec<Expr>),
     Var(String),
-    
+
     True,
     False,
-    
+
     Neg(Box<Expr>),
     Not(Box<Expr>),
 

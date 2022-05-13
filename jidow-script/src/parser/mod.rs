@@ -1,12 +1,12 @@
 #![allow(unused)]
 
 mod ast;
-mod macros;
-mod error;
 mod basic;
-mod test;
+mod error;
 mod expr;
+mod macros;
 mod stmt;
+mod test;
 
 use std::{
     marker::PhantomData,

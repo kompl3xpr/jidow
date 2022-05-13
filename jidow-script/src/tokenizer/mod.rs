@@ -11,10 +11,7 @@ use self::{
     other::SpaceState,
     tokens::Token,
 };
-use std::{
-    iter::Peekable,
-    str::Chars,
-};
+use std::{iter::Peekable, str::Chars};
 
 #[derive(Debug, Clone)]
 pub struct TokenInfo {

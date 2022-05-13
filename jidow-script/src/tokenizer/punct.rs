@@ -1,8 +1,5 @@
 use super::{
-    tokens::{
-        Punct::*,
-        Token::*,
-    },
+    tokens::{Punct::*, Token::*},
     ErrorInfo::*,
     LexcialError, TokenInfo, Tokenizer,
 };
@@ -19,7 +16,7 @@ impl<'src> Tokenizer<'src> {
                 '-' => match state.as_str() {
                     "-" => state.push('-'),
                     _ => break,
-                }
+                },
                 _ => break,
             }
             self.next_char();

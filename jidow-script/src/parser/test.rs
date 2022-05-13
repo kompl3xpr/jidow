@@ -1,20 +1,19 @@
 use std::any::type_name;
 
-use super::{expr::*, basic::*, Parser};
+use super::{basic::*, expr::*, Parser};
 use crate::grammar;
 use crate::parser::ast::{Expr, Stmt};
 use crate::parser::{ParseResult, TokenStream};
-use crate::tokenizer::tokens::{Punct::*, Keyword::*, Token};
+use crate::tokenizer::tokens::{Keyword::*, Punct::*, Token};
 use crate::tokenizer::TokenInfo;
-
 
 #[test]
 fn a() {
     grammar!(let_binding: Stmt =>
-        let [@Let >> var << .Eq & int & stmt_end] in [x y z]
-        return {
-            Stmt::LetBe(Box::new(x), Box::new(y))
-        });
+    let [@Let >> var << .Eq & int & stmt_end] in [x y z]
+    return {
+        Stmt::LetBe(Box::new(x), Box::new(y))
+    });
 
     let tokens = [
         Token::Keyword(Let),
