@@ -5,8 +5,8 @@ mod pos;
 
 pub use color::Color;
 pub use image::Image;
-pub use key::KeyCode;
 pub use key::MouseButton;
+pub use key::{KeyCode, KEY_CODE_COUNT};
 pub use pos::Pos;
 
 #[cfg(target_os = "linux")]

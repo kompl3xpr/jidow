@@ -79,7 +79,7 @@ impl From<KeyCode> for VirtualKey {
             KeyCode::LShift => Self(km::VK_LSHIFT),
             KeyCode::LCtrl => Self(km::VK_LCONTROL),
             KeyCode::LAlt => Self(km::VK_LMENU),
-            KeyCode::LWin => Self(km::VK_LWIN),
+            KeyCode::Win => Self(km::VK_LWIN),
             KeyCode::Space => Self(km::VK_SPACE),
             KeyCode::Delete => Self(km::VK_DELETE),
             KeyCode::Back => Self(km::VK_BACK),

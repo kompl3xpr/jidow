@@ -1,12 +1,14 @@
 #![allow(unused)]
 
-mod ast;
+pub mod ast;
 mod base;
 mod error;
 mod expr;
 mod macros;
 mod stmt;
 mod test;
+
+pub use {expr::expr as ExpressionParser, stmt::stmt as StatmentParser};
 
 use std::{
     marker::PhantomData,
@@ -25,6 +27,7 @@ pub trait Parser: Sized {
     fn map<U, F: FnMut(Self::Output) -> U>(self, f: F) -> Combinable<Map<Self, F>> {
         Map(self, f).c()
     }
+
     fn c(self) -> Combinable<Self> {
         Combinable(self)
     }
@@ -112,6 +115,7 @@ where
     Q: Parser<Output = O>,
 {
     type Output = Combinable<Or<P, Q>>;
+    #[inline(always)]
     fn bitor(self, rhs: Q) -> Self::Output {
         Or(self.0, rhs).c()
     }
@@ -119,6 +123,7 @@ where
 
 impl<P: Parser, Q: Parser> BitAnd<Q> for Combinable<P> {
     type Output = Combinable<And<P, Q>>;
+    #[inline(always)]
     fn bitand(self, rhs: Q) -> Self::Output {
         And(self.0, rhs).c()
     }
@@ -126,6 +131,7 @@ impl<P: Parser, Q: Parser> BitAnd<Q> for Combinable<P> {
 
 impl<P: Parser, Q: Parser> BitXor<Q> for Combinable<P> {
     type Output = Combinable<Then<P, Q>>;
+    #[inline(always)]
     fn bitxor(self, rhs: Q) -> Self::Output {
         Then(self.0, rhs).c()
     }
@@ -133,6 +139,7 @@ impl<P: Parser, Q: Parser> BitXor<Q> for Combinable<P> {
 
 impl<P: Parser, Q: Parser> Shl<Q> for Combinable<P> {
     type Output = Combinable<With<P, Q>>;
+    #[inline(always)]
     fn shl(self, rhs: Q) -> Self::Output {
         With(self.0, rhs).c()
     }

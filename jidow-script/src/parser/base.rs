@@ -29,7 +29,6 @@ impl<O, F: Fn(&Token) -> Option<O>> Parser for Try<F> {
     }
 }
 
-#[allow(non_camel_case_types)]
 pub struct Return<T>(pub T);
 impl<T: Clone> Parser for Return<T> {
     type Output = T;

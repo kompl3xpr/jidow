@@ -113,16 +113,9 @@ else do
 "#;
 
 #[test]
-// fn example() {
-//     use crate::Tokenizer;
-//     let tokens = Tokenizer::new(EXAMPLE).try_tokenize().unwrap();
-//     println!("{:?}", stmt.parse(&tokens));
-//     panic!();
-// }
-
-fn example2() {
+fn example() {
     use crate::Tokenizer;
-    let tokens = Tokenizer::new("let a be if").try_tokenize().unwrap();
-    println!("{:?}", block.parse(&tokens));
-    panic!();
+    let tokens = Tokenizer::new(EXAMPLE).try_tokenize().unwrap();
+    let ast = stmt.parse(&tokens).unwrap();
+    assert_eq!(0, ast.1.len());
 }

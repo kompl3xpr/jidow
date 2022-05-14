@@ -1,9 +1,9 @@
 #[macro_export]
 macro_rules! grammar {
-    ($name: ident : $ty: ty => let [$($pat: tt)*] in [$($args: ident)*] return $out: block) => {
+    ($name: ident : $ty: ty => let [$($cmb: tt)*] in [$($args: ident)*] return $out: block) => {
         #[allow(unused)]
         pub fn $name(tokens: $crate::parser::TokenStream) -> $crate::parser::ParseResult<$ty> {
-            let mut p = $crate::combine!([] $($pat)*);
+            let mut p = $crate::combine!([] $($cmb)*);
             p.map(|$crate::nested_tuple![[] $($args)*]| $out).parse(tokens)
         }
     };

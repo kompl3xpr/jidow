@@ -1,3 +1,5 @@
+pub const KEY_CODE_COUNT: usize = 12 + 10 + 26 + 16 + 10 + 8 + 10;
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[rustfmt::skip]
 pub enum KeyCode {
@@ -7,11 +9,12 @@ pub enum KeyCode {
     A, S, D, F, G, H, J, K, L,
     Z, X, C, V, B, N, M,
 
-    Escape, Grave, Tab, Capital, LShift, LCtrl, LAlt, LWin,
+    Escape, Grave, Tab, Capital, LShift, LCtrl, LAlt, Win,
     Space,
-    Delete, Back, Return, RShift, RCtrl, RAlt,
-
-    Numlock, Numpad0, Numpad1, Numpad2, Numpad3, Numpad4, Numpad5, Numpad6, Numpad7, Numpad8, Numpad9,
+    Delete, Back, Return, RShift, RCtrl, RAlt, Numlock,
+    
+    Numpad0, Numpad1, Numpad2, Numpad3, Numpad4, Numpad5, Numpad6, Numpad7, Numpad8, Numpad9,
+    
     Up, Down, Left, Right,
     Home, End, PageUp, PageDown,
 
