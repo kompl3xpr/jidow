@@ -22,8 +22,8 @@ pub(crate) type TokenStream<'a> = &'a [TokenInfo];
 pub trait Parser: Sized {
     type Output;
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output>;
-    fn map<U, F: FnMut(Self::Output) -> U>(self, f: F) -> Map<Self, F> {
-        Map(self, f)
+    fn map<U, F: FnMut(Self::Output) -> U>(self, f: F) -> Combinable<Map<Self, F>> {
+        Map(self, f).c()
     }
     fn c(self) -> Combinable<Self> {
         Combinable(self)
@@ -41,7 +41,10 @@ where
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         match self.0.parse(tokens) {
             Ok(result) => Ok(result),
-            _ => self.1.parse(tokens),
+            Err(e1) => match self.1.parse(tokens) {
+                Ok(result) => Ok(result),
+                Err(e2) => Err(e1.merge(e2)),
+            },
         }
     }
 }
@@ -74,7 +77,7 @@ impl<P: Parser, Q: Parser> Parser for With<P, Q> {
     #[inline(always)]
     fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
         let (out1, rest1) = self.0.parse(tokens)?;
-        let (out2, rest2) = self.1.parse(rest1)?;
+        let (_, rest2) = self.1.parse(rest1)?;
         Ok((out1, rest2))
     }
 }

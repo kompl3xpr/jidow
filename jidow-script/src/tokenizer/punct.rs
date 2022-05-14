@@ -35,12 +35,15 @@ impl<'src> Tokenizer<'src> {
             ")" => Ok(self.success(Punct(RParen))),
             "[" => Ok(self.success(Punct(LBracket))),
             "]" => Ok(self.success(Punct(RBracket))),
+            "{" => Ok(self.success(Punct(LBrace))),
+            "}" => Ok(self.success(Punct(RBrace))),
             "+" => Ok(self.success(Punct(Plus))),
             "-" => Ok(self.success(Punct(Minus))),
             "%" => Ok(self.success(Punct(Percent))),
             "^" => Ok(self.success(Punct(Caret))),
             "." => Ok(self.success(Punct(Period))),
             "," => Ok(self.success(Punct(Comma))),
+            ":" => Ok(self.success(Punct(Colon))),
             _ => Err(self.fail(UnexpectedCharInPunctuationState(init))),
         }
     }

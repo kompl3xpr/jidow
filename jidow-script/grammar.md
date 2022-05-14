@@ -1,110 +1,55 @@
 # CFG of Expressions
 
 
-## Source
-
-```
-Expr -> Call|Expr9.
-Expr1 -> Atom.
-Expr2 -> Access|Expr1.
-Expr3 -> Index|Expr2.
-Expr4 -> NegNot|Expr3.
-Expr5 -> Pow|Expr4.
-Expr6 -> MulDivRem|Expr5.
-Expr7 -> AddSub|Expr6.
-Expr8 -> Logical|Expr7.
-Expr9 -> Cmp|Expr8.
-
-MulDivRemOp -> mul|div|rem.
-NegNotOp -> _not_|double_minus.
-AddSubOp -> plus|minus.
-LogOp -> land|lor.
-CmpOp -> leq|geq|eq|lt|gt.
-
-Arr -> lbrc OptItems rbrc.
-OptItems -> Items|.
-Items -> Expr comma Items| Expr.
-
-Atom -> _true_|_false_|num|str|Arr|ident|lparen Expr rparen.
-Access -> Expr2 access ident.
-Index -> Expr3 lbrkt Expr rbrkt.
-
-NegNot -> NegNotOp Expr4.
-
-Pow -> Expr5 pow Expr4.
-MulDivRem -> Expr6 MulDivRemOp Expr5.
-AddSub -> Expr7 AddSubOp Expr6.
-Logical -> Expr8 LogOp Expr7.
-Cmp -> Expr9 CmpOp Expr8.
-
-Args -> Args Expr9|Expr9.
-Call -> Symbol Args.
-Symbol -> ident|Access.
-```
-
-
-
 ## Transformed for LL(1)
 
 ```
 Expr -> ident Expr_B
-      | NotIdent Expr_C
-      |NegNot Expr_A.
-      
+   | NotIdent Expr_C
+   |NegNot Expr_A.
+
 Expr_A -> Pow_1 MulDivRem_1 AddSub_1 Logical_1 Cmp_1.
 Expr_B -> Access_1 Expr_D.
 Expr_C -> access ident Access_1 Expr_D.
 Expr_D -> Args|Index_1 Expr_A.
 
-Args -> Expr9 Args_1.
-Args_1 -> Expr9 Args_1|.
-Call -> Symbol Args.
+Args -> Cmp Args_1.
+Args_1 -> Cmp Args_1|.
 
-NotIdent -> _true_|_false_|num|str|arr|lparen Expr rparen.
-Symbol -> ident Access_1 | NotIdent access ident Access_1.
+NotIdent -> _true_|_false_|num|str|Arr|hexcolor|duration|lparen Expr rparen.
 
-Expr1 -> Atom.
-Expr2 -> Expr1 Access_1.
-Expr3 -> Expr2 Index_1.
-Expr4 -> NegNot|Expr3.
-Expr5 -> Expr4 Pow_1.
-Expr6 -> Expr5 MulDivRem_1.
-Expr7 -> Expr6 AddSub_1.
-Expr8 -> Expr7 Logical_1.
-Expr9 -> Expr8 Cmp_1.
+Access -> Atom Access_1.
+Index -> Access Index_1.
+NegNotExpr -> NegNot|Index.
+Pow -> NegNotExpr Pow_1.
+MulDivRem -> Pow MulDivRem_1.
+AddSub -> MulDivRem AddSub_1.
+Logical -> AddSub Logical_1.
+Cmp -> Logical Cmp_1.
 
 MulDivRemOp -> mul|div|rem.
 NegNotOp -> _not_|double_minus.
 AddSubOp -> plus|minus.
 LogOp -> land|lor.
 CmpOp -> leq|geq|eq|lt|gt.
+
 
 Arr -> lbrc OptItems rbrc.
 OptItems -> Items|.
 Items -> Expr Items_1.
 Items_1 -> comma Items|.
 
-Atom -> _true_|_false_|num|str|Arr|ident|lparen Expr rparen.
-Access -> Expr1 access ident Access_1.
+Atom -> _true_|_false_|num|str|Arr|ident|hexcolor|duration|lparen Expr rparen.
 Access_1 -> access ident Access_1|.
-Index -> Expr2 lbrkt Expr rbrkt Index_1.
 Index_1 -> lbrkt Expr rbrkt Index_1|.
-NegNot -> NegNotOp Expr4 .
+NegNot -> NegNotOp NegNotExpr .
 
-Pow -> Expr4 pow Expr4 Pow_1.
-Pow_1 -> pow Expr4 Pow_1|.
-MulDivRem -> Expr5 MulDivRemOp Expr5 MulDivRem_1.
-MulDivRem_1 -> MulDivRemOp Expr5 MulDivRem_1|.
-AddSub -> Expr6 AddSubOp Expr6 AddSub_1.
-AddSub_1 -> AddSubOp Expr6 AddSub_1|.
-
-Logical -> Expr7 LogOp Expr7 Logical_1.
-Logical_1 -> LogOp Expr7 Logical_1|.
-Cmp -> Expr8 CmpOp Expr8 Cmp_1.
-Cmp_1 -> CmpOp Expr8 Cmp_1|.
+Pow_1 -> pow NegNotExpr Pow_1|.
+MulDivRem_1 -> MulDivRemOp Pow MulDivRem_1|.
+AddSub_1 -> AddSubOp MulDivRem AddSub_1|.
+Logical_1 -> LogOp AddSub Logical_1|.
+Cmp_1 -> CmpOp Logical Cmp_1|.
 ```
-
-
 
 
 

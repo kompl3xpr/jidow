@@ -5,7 +5,7 @@ pub enum Token {
     Space,
     Indent(u32),
 
-    StmtEnd,
+    NextLn,
     ScopeBegin,
     ScopeEnd,
 
@@ -42,6 +42,7 @@ pub enum Keyword {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Punct {
+    Colon,
     DoubleMinus,
     Asterisk,
     Slash,

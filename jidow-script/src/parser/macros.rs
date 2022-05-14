@@ -42,16 +42,16 @@ macro_rules! combine {
     };
 
     ([$($out:tt)*] @$x:ident $($other:tt)*) => {
-        $crate::combine!([$($out)* $crate::parser::base::KeywordP($x)] $($other)*)
+        $crate::combine!([$($out)* $crate::parser::base::KeywordP($x).c()] $($other)*)
     };
     ([$($out:tt)*] .$x:ident $($other:tt)*) => {
-        $crate::combine!([$($out)* $crate::parser::base::PunctP($x)] $($other)*)
+        $crate::combine!([$($out)* $crate::parser::base::PunctP($x).c()] $($other)*)
     };
     ([$($out:tt)*] [$x:expr] $($other:tt)*) => {
-        $crate::combine!([$($out)* $crate::parser::base::Return($x)] $($other)*)
+        $crate::combine!([$($out)* $crate::parser::base::Return($x).c()] $($other)*)
     };
     ([$($out:tt)*] $x:ident $($other:tt)*) => {
-        $crate::combine!([$($out)* $x] $($other)*)
+        $crate::combine!([$($out)* $x.c()] $($other)*)
     };
 
     ([$($out:tt)*] >> $($other:tt)*) => {
@@ -69,8 +69,8 @@ macro_rules! combine {
     ([$($out:tt)*] <m> $f:ident $($other:tt)*) => {
         $crate::combine!([$($out)*.map($f)] $($other)*)
     };
-    ([$($out:tt)*] <m> |$arg:tt| $body:block $($other:tt)*) => {
-        $crate::combine!([$($out)*.map(|$arg| $body)] $($other)*)
+    ([$($out:tt)*] <m> |$($args: ident)*| $body:block $($other:tt)*) => {
+        $crate::combine!([$($out)*.map(|$crate::nested_tuple![[] $($args)*]| $body)] $($other)*)
     };
     ([$($out:tt)*] ($($block: tt)*) $($other:tt)*) => {{
         let inner = $crate::combine!([] $($block)*);

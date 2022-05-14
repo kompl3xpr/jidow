@@ -75,14 +75,15 @@ impl<'a> Tokenizer<'a> {
                 _ => (),
             }
 
-            let indent_info = last_indent.take();
-            if indent_info.is_none() {
-                tokens.push(info);
-                continue;
-            }
-            let indent_info = unsafe { indent_info.unwrap_unchecked() };
+            let indent_info = match last_indent.take() {
+                None => {
+                    tokens.push(info);
+                    continue;
+                }
+                Some(i) => i,
+            };
 
-            tokens.push(indent_info.replaced(Token::StmtEnd));
+            tokens.push(indent_info.replaced(Token::NextLn));
             let n = match indent_info.token {
                 Token::Indent(n) => n,
                 _ => unreachable!(),
@@ -102,8 +103,8 @@ impl<'a> Tokenizer<'a> {
             tokens.push(info)
         }
         let last_info = tokens.last().unwrap().clone();
-        if !matches!(last_info.token, Token::StmtEnd) {
-            tokens.push(last_info.replaced(Token::StmtEnd));
+        if !matches!(last_info.token, Token::NextLn) {
+            tokens.push(last_info.replaced(Token::NextLn));
         }
         while let Some(_) = indent_stack.pop() {
             tokens.push(last_info.replaced(Token::ScopeEnd));

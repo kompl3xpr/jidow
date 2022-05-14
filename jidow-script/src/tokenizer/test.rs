@@ -6,27 +6,28 @@ use std::time::Duration;
 
 const EXAMPLE: &str = r#"
 
-let c be Screen.pixel(Cursor.position)
-if c.darker_than #080808 do
-    Cursor.set_position {123, 456}
+let c be Screen.pixel: Cursor.position
+if c.darker_than: #080808 do
+    Cursor.set_position: {123, 456}
 else do
-    left_click 2
-    sleep $100ms
-    key_down RETURN
-    sleep $1s
-    key_up RETURN
+    left_click: 2
+    sleep: $100ms
+    key_down: RETURN
+    sleep: $1s
+    key_up: RETURN
 
 
-let img be Image.open "\\a.png"
-let positions be Srceen.find img
+let img be Image.open: "\\a.png"
+let positions be Srceen.find: img
 for_each pos in positions do
-    Cursor.set_position {pos.x, 0}
-    right_press
-    sleep $500ms
+    Cursor.set_position: {pos.x, 0}
+    right_press:
+    sleep: $500ms
 
 
-    key ESCAPE
-    right_release
+    key: ESCAPE
+    right_release:
+    
 "#;
 
 #[test]

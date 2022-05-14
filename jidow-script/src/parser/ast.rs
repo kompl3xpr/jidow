@@ -4,17 +4,17 @@ use std::time::Duration;
 pub enum Stmt {
     Block(Vec<Stmt>),
     ForLoop {
-        item: Box<Expr>,
+        item: String,
         iterable: Box<Expr>,
-        body: Vec<Stmt>,
+        body: Box<Stmt>,
     },
     Condition {
-        arms: Vec<(Expr, Vec<Stmt>)>,
-        other: Option<Vec<Stmt>>,
+        arms: Vec<(Expr, Stmt)>,
+        other: Option<Box<Stmt>>,
     },
     WhileLoop {
         cond: Box<Expr>,
-        body: Vec<Stmt>,
+        body: Box<Stmt>,
     },
     LetBe(Box<Expr>, Box<Expr>),
     SetTo(Box<Expr>, Box<Expr>),
