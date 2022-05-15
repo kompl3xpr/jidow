@@ -1,5 +1,6 @@
-use super::{
-    Env, Object,
+use super::Env;
+use crate::interp::expr::{
+    Object,
     Value::{self, KeyCode as Key},
 };
 use jidow_core::{
@@ -9,7 +10,7 @@ use jidow_core::{
 use once_cell::sync::Lazy;
 use std::collections::{HashMap, LinkedList};
 
-static GLOBAL: Lazy<HashMap<&'static str, Value<'static>>> = Lazy::new(|| {
+pub static GLOBAL: Lazy<HashMap<&'static str, Value>> = Lazy::new(|| {
     HashMap::from_iter([
         ("F1", Key(F1)),
         ("F2", Key(F1)),
@@ -103,31 +104,21 @@ static GLOBAL: Lazy<HashMap<&'static str, Value<'static>>> = Lazy::new(|| {
         ("COMMA", Key(Comma)),
         ("PERIOD", Key(Period)),
         ("SLASH", Key(Slash)),
-        ("Cursor", Value::Object(Box::new(Cursor))),
-        ("Screen", Value::Object(Box::new(Screen))),
+        ("Cursor", Value::Object(&Cursor)),
+        ("Screen", Value::Object(&Screen)),
     ])
 });
 
 struct Cursor;
 impl Object for Cursor {
-    fn send(&mut self, method: &str, args: Vec<Value>, env: &Env) {
-        match method {
-            "move" => (),
-            "pos" => (),
-            "set_pos" => (),
-            _ => (),
-        }
+    fn access(&self, member: &str) -> Option<Value> {
+        todo!()
     }
 }
 
 struct Screen;
 impl Object for Screen {
-    fn send(&mut self, method: &str, args: Vec<Value>, env: &Env) {
-        match method {
-            "color" => (),
-            "height" => (),
-            "width" => (),
-            _ => (),
-        }
+    fn access(&self, member: &str) -> Option<Value> {
+        todo!()
     }
 }

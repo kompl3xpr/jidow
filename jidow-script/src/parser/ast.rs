@@ -5,7 +5,7 @@ pub enum Stmt {
     Block(Vec<Stmt>),
     ForLoop {
         item: String,
-        iterable: Box<Expr>,
+        array: Box<Expr>,
         body: Box<Stmt>,
     },
     Condition {
@@ -16,8 +16,8 @@ pub enum Stmt {
         cond: Box<Expr>,
         body: Box<Stmt>,
     },
-    LetBe(Box<Expr>, Box<Expr>),
-    SetTo(Box<Expr>, Box<Expr>),
+    LetBe(String, Box<Expr>),
+    SetTo(String, Box<Expr>),
     ExprStmt(Box<Expr>),
     Break,
     Continue,

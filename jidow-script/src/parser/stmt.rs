@@ -21,18 +21,18 @@ grammar! {control: Stmt =>
 }
 
 grammar! {let_be: Stmt =>
-    let [@Let>> index & (@Be>> expr <<next_ln)] in [x y]
-    return { Stmt::LetBe(Box::new(x), Box::new(y)) }
+    let [@Let>> ident & (@Be>> expr <<next_ln)] in [x y]
+    return { Stmt::LetBe(x, Box::new(y)) }
 }
 
 grammar! {set_to: Stmt =>
-    let [@Set>> index & (@To>> expr <<next_ln)] in [x y]
-    return { Stmt::SetTo(Box::new(x), Box::new(y)) }
+    let [@Set>> ident & (@To>> expr <<next_ln)] in [x y]
+    return { Stmt::SetTo(x, Box::new(y)) }
 }
 
 grammar! {for_loop: Stmt =>
     let [@ForEach>> ident <<@In & expr & (@Do>> next_ln>> stmt)] in [item iter body]
-    return { Stmt::ForLoop { item, iterable: Box::new(iter), body: Box::new(body) } }
+    return { Stmt::ForLoop { item, array: Box::new(iter), body: Box::new(body) } }
 }
 
 grammar! {while_loop: Stmt =>
@@ -96,7 +96,7 @@ else do
 let img be Image.open: "\\a.png"
 let positions be Srceen.find: img
 for_each pos in positions do
-    Cursor.set_position: {pos.x, 0}
+    Cursor.set_position: {pos[0], 0}
     right_press:
     sleep: $500ms
 

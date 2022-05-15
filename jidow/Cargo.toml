@@ -1,5 +1,9 @@
 [package]
 name = "jidow"
+description = "A mouse & keyboard automation software."
+repository = "https://gitlab.com/kompl3xpr/jidow"
+authors = ["Kompl3xpr <kompl3xpr@protonmail.com>"]
+license = "MIT"
 version = "0.1.0"
 edition = "2021"
 
