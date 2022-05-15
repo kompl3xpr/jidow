@@ -95,4 +95,14 @@ impl<'src> Tokenizer<'src> {
         }
         self.success_then(|s| Ok(Token::HexColor(u32::from_str_radix(&s, 16).unwrap())))
     }
+
+    pub(super) fn comment_state(&mut self) -> Result<TokenInfo, LexcialError> {
+        while let Some(chr) = self.peek_char() {
+            if chr == '\n' {
+                break;
+            }
+            self.next_char();
+        }
+        Ok(self.success(Token::Space))
+    }
 }

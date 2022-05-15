@@ -1,10 +1,13 @@
+#![allow(unused)]
+
 use eframe::{
-    egui::{self, TextEdit},
+    egui::{self, TextEdit, SidePanel},
     run_native, App, NativeOptions,
 };
 use jidow_script::run_script;
 
-const EXAMPLE: &str = r#"
+const EXAMPLE: &str = r#"~~~~ Here's an example script! ~~~~
+
 let pos be Cursor.position:
 print: "Position:" pos
 
@@ -18,6 +21,7 @@ while i < 10 do
 "#;
 
 struct Jidow {
+    selected: String,
     script: String,
     message: String,
 }
@@ -25,6 +29,7 @@ struct Jidow {
 impl Jidow {
     pub fn new() -> Self {
         Self {
+            selected: "Example".into(),
             script: String::from(EXAMPLE),
             message: String::new(),
         }
@@ -33,12 +38,32 @@ impl Jidow {
 
 impl App for Jidow {
     fn update(&mut self, ctx: &eframe::egui::Context, _frame: &mut eframe::Frame) {
-        egui::CentralPanel::default().show(ctx, |ui| {
-            ui.add(TextEdit::multiline(&mut self.script).code_editor());
+        let left = SidePanel::left("left").resizable(false).default_width(150.0);
+        left.show(ctx, |ui| {
+            // ui.label("Scripts:");
+            // ui.menu_button(self.selected.clone(), |ui| {
+            //     if ui.selectable_label(self.selected == "Example", "Example").clicked() {
+            //         self.selected = String::from("Example");
+            //     }
+            //     if ui.selectable_label(self.selected == "Others", "Others").clicked() {
+            //         self.selected = String::from("Others");
+            //     }
+            // });
+        });
+
+        let center = egui::CentralPanel::default();
+        center.show(ctx, |ui| {
+            ui.add(
+                TextEdit::multiline(&mut self.script)
+                    .desired_rows(20)
+                    .desired_width(f32::INFINITY)
+                    .code_editor(),
+            );
             if ui.button("Run").clicked() {
-                if let Err(err) = run_script(&self.script) {
-                    self.message.clear();
-                    self.message += &format!("{:?}", err);
+                self.message.clear();
+                match run_script(&self.script) {
+                    Err(err) => self.message = format!("{:?}", err),
+                    _ => (),
                 }
             }
             ui.label(&self.message);
@@ -49,7 +74,10 @@ impl App for Jidow {
 fn main() {
     run_native(
         "Jidow",
-        NativeOptions::default(),
+        NativeOptions {
+            resizable: false,
+            ..Default::default()
+        },
         Box::new(|_| Box::new(Jidow::new())),
     );
 }

@@ -116,6 +116,7 @@ impl<'a> Tokenizer<'a> {
             '0' => self.numeric_state(numeric::State::Zero),
             c if c.is_digit(10) => self.numeric_state(numeric::State::Dec),
 
+            '~' => self.comment_state(),
             '#' => self.hexcolor_state(),
             '$' => self.duration_state(),
             '\"' => self.string_state(),
