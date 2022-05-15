@@ -1,21 +1,15 @@
-#![allow(unused)]
-
 pub mod ast;
 mod base;
-mod error;
+pub mod error;
 mod expr;
 mod macros;
 mod stmt;
-mod test;
 
 pub use {expr::expr as ExpressionParser, stmt::stmt as StatmentParser};
 
-use std::{
-    marker::PhantomData,
-    ops::{BitAnd, BitOr, BitXor, Shl},
-};
+use std::ops::{BitAnd, BitOr, BitXor, Shl};
 
-use crate::tokenizer::{tokens::Token, TokenInfo};
+use crate::tokenizer::TokenInfo;
 use error::ParseError;
 
 pub(crate) type ParseResult<'a, T> = Result<(T, &'a [TokenInfo]), ParseError>;

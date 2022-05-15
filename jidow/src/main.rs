@@ -1,21 +1,55 @@
-#![allow(unused)]
+use eframe::{
+    egui::{self, TextEdit},
+    run_native, App, NativeOptions,
+};
+use jidow_script::run_script;
 
-use jidow_core::*;
-use std::thread::sleep;
-use std::time::Duration;
+const EXAMPLE: &str = r#"
+let pos be Cursor.position:
+print: "Position:" pos
+
+let i be 0
+while i < 10 do
+    Cursor.move: 10 10
+    lclick:
+    sleep: $0s500ms
+    print: (Screen.color: (Cursor.position:))
+    set i to i + 1
+"#;
+
+struct Jidow {
+    script: String,
+    message: String,
+}
+
+impl Jidow {
+    pub fn new() -> Self {
+        Self {
+            script: String::from(EXAMPLE),
+            message: String::new(),
+        }
+    }
+}
+
+impl App for Jidow {
+    fn update(&mut self, ctx: &eframe::egui::Context, _frame: &mut eframe::Frame) {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            ui.add(TextEdit::multiline(&mut self.script).code_editor());
+            if ui.button("Run").clicked() {
+                if let Err(err) = run_script(&self.script) {
+                    self.message.clear();
+                    self.message += &format!("{:?}", err);
+                }
+            }
+            ui.label(&self.message);
+        });
+    }
+}
 
 fn main() {
-    for _ in 0..2 {
-        set_cursor_pos([0, 0]);
-        println!("{:?}", cursor_pos());
-        sleep(Duration::from_millis(300));
-        for _ in 0..40 {
-            move_cursor(10, 10);
-            sleep(Duration::from_millis(50));
-        }
-        println!("{:?}", cursor_pos());
-        sleep(Duration::from_millis(300));
-    }
-    wheel_up(1);
-    println!("{:?}", get_color([100, 100]));
+    run_native(
+        "Jidow",
+        NativeOptions::default(),
+        Box::new(|_| Box::new(Jidow::new())),
+    );
 }

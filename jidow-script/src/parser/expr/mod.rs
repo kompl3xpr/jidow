@@ -1,10 +1,6 @@
 use super::{ast::Expr, base::*, Parser};
 use crate::grammar;
-use crate::tokenizer::tokens::{
-    Keyword::*,
-    Punct::{self, *},
-};
-use crate::tokens::Token;
+use crate::tokenizer::tokens::Punct::*;
 
 mod operator;
 pub use operator::*;

@@ -1,4 +1,10 @@
-use super::{env::Scope, expr::Value, Interpreter, RuntimeError::*, RuntimeResult};
+use super::{
+    env::{Scope, GLOBAL},
+    expr::Value,
+    Interpreter,
+    RuntimeError::*,
+    RuntimeResult,
+};
 use crate::ast::Stmt;
 
 #[derive(Debug, Clone, Copy)]
@@ -23,6 +29,9 @@ impl<'a> Interpreter<'a> {
             }
             Stmt::LetBe(var, expr) => {
                 let value = self.eval(expr)?;
+                if GLOBAL.contains_key(var.as_str()) {
+                    return Err(AttemptToShadowGlobalVar(var.into()));
+                }
                 self.env.insert(var, value);
             }
             Stmt::ExprStmt(expr) => {

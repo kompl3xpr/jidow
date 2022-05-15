@@ -1,10 +1,8 @@
 use super::{expr::Value, Interpreter};
-use crate::ast::Expr;
-use jidow_core::KeyCode;
 use std::collections::{HashMap, LinkedList};
 
 mod global;
-use global::GLOBAL;
+pub(super) use global::GLOBAL;
 
 mod builtin;
 
@@ -33,7 +31,9 @@ impl<'a> Env<'a> {
     }
 
     pub fn get(&self, symbol: &str) -> Option<&Value> {
-        GLOBAL.get(symbol).or(self.table.get(symbol).and_then(LinkedList::back))
+        GLOBAL
+            .get(symbol)
+            .or(self.table.get(symbol).and_then(LinkedList::back))
     }
 
     pub fn get_mut(&mut self, symbol: &str) -> Result<Option<&mut Value>, ()> {
@@ -53,7 +53,6 @@ impl<'a> Env<'a> {
         }
     }
 }
-
 
 pub struct Scope<'scp, 'ast>(&'scp mut Interpreter<'ast>);
 

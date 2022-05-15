@@ -1,13 +1,13 @@
 use std::{error::Error, fmt::Display};
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct LexcialError {
     pub line: usize,
     pub col: usize,
     pub info: ErrorInfo,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub enum ErrorInfo {
     UnexpectedCharInBeginState(char),
 

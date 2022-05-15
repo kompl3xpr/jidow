@@ -8,7 +8,7 @@ use crate::{
 #[rustfmt::skip]
 pub enum Oprt {
     And, Or, Not, 
-    Mul, Div, Rem, Pow,
+    Mul, Div, Rem,
     Add, Sub, Neg,
     Lt, Gt, Leq, Geq, Eq,
 }

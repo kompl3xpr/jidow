@@ -7,7 +7,7 @@ use std::time::Duration;
 pub enum Value {
     Null,
     Array(Vec<Value>),
-    HexColor(Color),
+    Color(Color),
     Duration(Duration),
     Boolean(bool),
     Integer(i32),
@@ -23,7 +23,7 @@ impl Value {
         match self {
             Value::Null => "Null",
             Value::Array(_) => "Array",
-            Value::HexColor(_) => "Color",
+            Value::Color(_) => "Color",
             Value::Duration(_) => "Duration",
             Value::Boolean(_) => "Boolean",
             Value::Integer(_) => "Integer",
@@ -47,7 +47,7 @@ pub trait Object: Send + Sync {
 impl<'a> Interpreter<'a> {
     pub(super) fn eval(&mut self, expr: &Expr) -> RuntimeResult<Value> {
         match expr {
-            Expr::HexColor(x) => Ok(Value::HexColor(Color::rgb_from_u32(*x))),
+            Expr::HexColor(x) => Ok(Value::Color(Color::rgb_from_u32(*x))),
             Expr::Duration(x) => Ok(Value::Duration(*x)),
             Expr::LitInt(x) => Ok(Value::Integer(*x as i32)),
             Expr::LitFloat(x) => Ok(Value::Float(*x)),
@@ -142,7 +142,7 @@ impl<'a> Interpreter<'a> {
 
             Expr::Index(arr, idx) => match (self.eval(arr)?, self.eval(idx)?) {
                 (Value::Array(arr), Value::Integer(idx)) => {
-                    todo!()
+                    arr.get(idx as usize).cloned().ok_or(IndexOutOfBounds(idx))
                 }
                 (x, Value::Integer(_)) => Err(TypeError("Array", x.type_name())),
                 (_, x) => Err(TypeError("Integer", x.type_name())),

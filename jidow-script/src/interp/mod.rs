@@ -1,8 +1,4 @@
-#![allow(unused)]
-
-use crate::ast::{Expr, Stmt};
-use jidow_core::{Color, KeyCode};
-use std::{collections::HashMap, time::Duration};
+use crate::ast::Stmt;
 
 mod env;
 use env::Env;
@@ -28,7 +24,7 @@ impl<'ast> Interpreter<'ast> {
         let control = None;
         Self { ast, env, control }
     }
-    pub fn run() {
-        todo!()
+    pub fn run(&mut self) -> RuntimeResult<()> {
+        self.exec(self.ast)
     }
 }

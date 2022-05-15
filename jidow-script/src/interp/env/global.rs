@@ -1,14 +1,11 @@
-use super::Env;
+use super::builtin::*;
 use crate::interp::expr::{
     Object,
     Value::{self, KeyCode as Key},
 };
-use jidow_core::{
-    KeyCode::{self, *},
-    KEY_CODE_COUNT,
-};
+use jidow_core::KeyCode::*;
 use once_cell::sync::Lazy;
-use std::collections::{HashMap, LinkedList};
+use std::collections::HashMap;
 
 pub static GLOBAL: Lazy<HashMap<&'static str, Value>> = Lazy::new(|| {
     HashMap::from_iter([
@@ -106,19 +103,48 @@ pub static GLOBAL: Lazy<HashMap<&'static str, Value>> = Lazy::new(|| {
         ("SLASH", Key(Slash)),
         ("Cursor", Value::Object(&Cursor)),
         ("Screen", Value::Object(&Screen)),
+        ("sleep", Value::Func(&sleep)),
+        ("print", Value::Func(&print)),
+        ("key_down", Value::Func(&key_down)),
+        ("key_up", Value::Func(&key_up)),
+        ("key_input", Value::Func(&key_input)),
+        ("key_press", Value::Func(&key_press)),
+        ("lclick", Value::Func(&lclick)),
+        ("rclick", Value::Func(&rclick)),
+        ("mclick", Value::Func(&mclick)),
+        ("lpress", Value::Func(&lpress)),
+        ("rpress", Value::Func(&rpress)),
+        ("mpress", Value::Func(&mpress)),
+        ("lrelease", Value::Func(&lrelease)),
+        ("rrelease", Value::Func(&rrelease)),
+        ("mrelease", Value::Func(&mrelease)),
+        ("wheel_down", Value::Func(&wheel_down)),
+        ("wheel_up", Value::Func(&wheel_up)),
     ])
 });
 
 struct Cursor;
 impl Object for Cursor {
     fn access(&self, member: &str) -> Option<Value> {
-        todo!()
+        match member {
+            "position" => Some(Value::Func(&cursor_pos)),
+            "set_position" => Some(Value::Func(&set_cursor_pos)),
+            "move" => Some(Value::Func(&move_cursor)),
+            _ => None,
+        }
     }
 }
 
 struct Screen;
 impl Object for Screen {
     fn access(&self, member: &str) -> Option<Value> {
-        todo!()
+        match member {
+            "width" => Some(Value::Func(&screen_width)),
+            "height" => Some(Value::Func(&screen_height)),
+            "color" => Some(Value::Func(&get_color)),
+            "find_color" => Some(Value::Func(&find_color)),
+            "find_image" => Some(Value::Func(&find_image)),
+            _ => None,
+        }
     }
 }

@@ -1,4 +1,4 @@
-use super::expr::{expr, index};
+use super::expr::expr;
 use crate::{
     grammar,
     parser::{
@@ -6,7 +6,7 @@ use crate::{
         base::*,
         Parser,
     },
-    tokens::{Keyword::*, Punct::*},
+    tokens::Keyword::*,
 };
 
 grammar! {stmt: Stmt =>
@@ -78,44 +78,4 @@ grammar! {block: Stmt =>
         stmts.reverse();
         Stmt::Block(stmts)
     }
-}
-
-const EXAMPLE: &str = r#"
-
-let c be Screen.pixel: Cursor.position
-if c.darker_than: #080808 do
-    Cursor.set_position: {123, 456}
-else do
-    left_click: 2
-    sleep: $100ms
-    key_down: RETURN
-    sleep: $1s
-    key_up: RETURN
-
-
-let img be Image.open: "\\a.png"
-let positions be Srceen.find: img
-for_each pos in positions do
-    Cursor.set_position: {pos[0], 0}
-    right_press:
-    sleep: $500ms
-
-    key: ESCAPE
-    right_release:
-
-let a be 1 + 2 * --3 - 4 ^ 5
-if a = 0 do 
-    sleep: $1s
-else if a = 1 do
-    sleep: $2s
-else do
-    sleep: $3s
-"#;
-
-#[test]
-fn example() {
-    use crate::Tokenizer;
-    let tokens = Tokenizer::new(EXAMPLE).try_tokenize().unwrap();
-    let ast = stmt.parse(&tokens).unwrap();
-    assert_eq!(0, ast.1.len());
 }

@@ -1,11 +1,22 @@
+use std::fmt::Display;
+
 use crate::TokenInfo;
 
 #[derive(Debug, Clone)]
 pub enum ParseError {
+    FailedToParseAll,
     EndWhileParsing,
     UnexpectedToken(TokenInfo),
 }
 use ParseError::*;
+
+impl Display for ParseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl std::error::Error for ParseError {}
 
 impl ParseError {
     pub fn merge(self, other: ParseError) -> Self {
