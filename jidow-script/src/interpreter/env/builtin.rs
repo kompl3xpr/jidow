@@ -1,4 +1,4 @@
-use crate::interp::expr::{Func, Value};
+use crate::interpreter::expr::{Func, Value};
 use jidow_core as core;
 
 impl<F: Fn(Vec<Value>) -> Value + Sync + Send> Func for F {

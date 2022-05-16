@@ -1,5 +1,6 @@
 pub mod ast;
 mod base;
+mod context;
 pub mod error;
 mod expr;
 mod macros;
@@ -9,15 +10,18 @@ pub use {expr::expr as ExpressionParser, stmt::stmt as StatmentParser};
 
 use std::ops::{BitAnd, BitOr, BitXor, Shl};
 
-use crate::tokenizer::TokenInfo;
+use crate::{tokenizer::tokens::Token, Located};
 use error::ParseError;
 
-pub(crate) type ParseResult<'a, T> = Result<(T, &'a [TokenInfo]), ParseError>;
-pub(crate) type TokenStream<'a> = &'a [TokenInfo];
+pub(crate) use self::context::Context;
 
-pub trait Parser: Sized {
+pub(crate) type MaybeParsed<'a, T> = Option<(T, Tokens<'a>)>;
+pub(crate) type Tokens<'a> = &'a [Located<Token>];
+
+pub trait Parse: Sized {
     type Output;
-    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output>;
+    fn parse<'a>(&mut self, tokens: Tokens<'a>, ctx: &mut Context)
+        -> MaybeParsed<'a, Self::Output>;
     fn map<U, F: FnMut(Self::Output) -> U>(self, f: F) -> Combinable<Map<Self, F>> {
         Map(self, f).c()
     }
@@ -27,86 +31,110 @@ pub trait Parser: Sized {
     }
 }
 
-pub struct Or<P: Parser, Q: Parser>(P, Q);
-impl<P, Q, O> Parser for Or<P, Q>
+pub struct Or<P: Parse, Q: Parse>(P, Q);
+impl<P, Q, O> Parse for Or<P, Q>
 where
-    P: Parser<Output = O>,
-    Q: Parser<Output = O>,
+    P: Parse<Output = O>,
+    Q: Parse<Output = O>,
 {
     type Output = O;
     #[inline(always)]
-    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
-        match self.0.parse(tokens) {
-            Ok(result) => Ok(result),
-            Err(e1) => match self.1.parse(tokens) {
-                Ok(result) => Ok(result),
-                Err(e2) => Err(e1.merge(e2)),
+    fn parse<'a>(
+        &mut self,
+        tokens: Tokens<'a>,
+        ctx: &mut Context,
+    ) -> MaybeParsed<'a, Self::Output> {
+        match self.0.parse(tokens, ctx) {
+            Some(result) => Some(result),
+            None => match self.1.parse(tokens, ctx) {
+                Some(result) => Some(result),
+                None => None,
             },
         }
     }
 }
 
-pub struct And<P: Parser, Q: Parser>(P, Q);
-impl<P: Parser, Q: Parser> Parser for And<P, Q> {
+pub struct And<P: Parse, Q: Parse>(P, Q);
+impl<P: Parse, Q: Parse> Parse for And<P, Q> {
     type Output = (P::Output, Q::Output);
     #[inline(always)]
-    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
-        let (out1, rest1) = self.0.parse(tokens)?;
-        let (out2, rest2) = self.1.parse(rest1)?;
-        Ok(((out1, out2), rest2))
+    fn parse<'a>(
+        &mut self,
+        tokens: Tokens<'a>,
+        ctx: &mut Context,
+    ) -> MaybeParsed<'a, Self::Output> {
+        let (out1, rest1) = self.0.parse(tokens, ctx)?;
+        let (out2, rest2) = self.1.parse(rest1, ctx)?;
+        Some(((out1, out2), rest2))
     }
 }
 
-pub struct Then<P: Parser, Q: Parser>(P, Q);
-impl<P: Parser, Q: Parser> Parser for Then<P, Q> {
+pub struct Then<P: Parse, Q: Parse>(P, Q);
+impl<P: Parse, Q: Parse> Parse for Then<P, Q> {
     type Output = Q::Output;
     #[inline(always)]
-    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
-        let (_, rest1) = self.0.parse(tokens)?;
-        let (out2, rest2) = self.1.parse(rest1)?;
-        Ok((out2, rest2))
+    fn parse<'a>(
+        &mut self,
+        tokens: Tokens<'a>,
+        ctx: &mut Context,
+    ) -> MaybeParsed<'a, Self::Output> {
+        let (_, rest1) = self.0.parse(tokens, ctx)?;
+        let (out2, rest2) = self.1.parse(rest1, ctx)?;
+        Some((out2, rest2))
     }
 }
 
-pub struct With<P: Parser, Q: Parser>(P, Q);
-impl<P: Parser, Q: Parser> Parser for With<P, Q> {
+pub struct With<P: Parse, Q: Parse>(P, Q);
+impl<P: Parse, Q: Parse> Parse for With<P, Q> {
     type Output = P::Output;
     #[inline(always)]
-    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
-        let (out1, rest1) = self.0.parse(tokens)?;
-        let (_, rest2) = self.1.parse(rest1)?;
-        Ok((out1, rest2))
+    fn parse<'a>(
+        &mut self,
+        tokens: Tokens<'a>,
+        ctx: &mut Context,
+    ) -> MaybeParsed<'a, Self::Output> {
+        let (out1, rest1) = self.0.parse(tokens, ctx)?;
+        let (_, rest2) = self.1.parse(rest1, ctx)?;
+        Some((out1, rest2))
     }
 }
 
-pub struct Map<P: Parser, F>(P, F);
-impl<P: Parser, F, U> Parser for Map<P, F>
+pub struct Map<P: Parse, F>(P, F);
+impl<P: Parse, F, U> Parse for Map<P, F>
 where
     F: FnMut(P::Output) -> U,
 {
     type Output = U;
     #[inline(always)]
-    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
+    fn parse<'a>(
+        &mut self,
+        tokens: Tokens<'a>,
+        ctx: &mut Context,
+    ) -> MaybeParsed<'a, Self::Output> {
         self.0
-            .parse(tokens)
+            .parse(tokens, ctx)
             .map(|(out, tokens)| ((self.1)(out), tokens))
     }
 }
 
-pub struct Combinable<P: Parser>(P);
+pub struct Combinable<P: Parse>(P);
 
-impl<P: Parser> Parser for Combinable<P> {
+impl<P: Parse> Parse for Combinable<P> {
     type Output = P::Output;
     #[inline(always)]
-    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
-        self.0.parse(tokens)
+    fn parse<'a>(
+        &mut self,
+        tokens: Tokens<'a>,
+        ctx: &mut Context,
+    ) -> MaybeParsed<'a, Self::Output> {
+        self.0.parse(tokens, ctx)
     }
 }
 
 impl<P, Q, O> BitOr<Q> for Combinable<P>
 where
-    P: Parser<Output = O>,
-    Q: Parser<Output = O>,
+    P: Parse<Output = O>,
+    Q: Parse<Output = O>,
 {
     type Output = Combinable<Or<P, Q>>;
     #[inline(always)]
@@ -115,7 +143,7 @@ where
     }
 }
 
-impl<P: Parser, Q: Parser> BitAnd<Q> for Combinable<P> {
+impl<P: Parse, Q: Parse> BitAnd<Q> for Combinable<P> {
     type Output = Combinable<And<P, Q>>;
     #[inline(always)]
     fn bitand(self, rhs: Q) -> Self::Output {
@@ -123,7 +151,7 @@ impl<P: Parser, Q: Parser> BitAnd<Q> for Combinable<P> {
     }
 }
 
-impl<P: Parser, Q: Parser> BitXor<Q> for Combinable<P> {
+impl<P: Parse, Q: Parse> BitXor<Q> for Combinable<P> {
     type Output = Combinable<Then<P, Q>>;
     #[inline(always)]
     fn bitxor(self, rhs: Q) -> Self::Output {
@@ -131,7 +159,7 @@ impl<P: Parser, Q: Parser> BitXor<Q> for Combinable<P> {
     }
 }
 
-impl<P: Parser, Q: Parser> Shl<Q> for Combinable<P> {
+impl<P: Parse, Q: Parse> Shl<Q> for Combinable<P> {
     type Output = Combinable<With<P, Q>>;
     #[inline(always)]
     fn shl(self, rhs: Q) -> Self::Output {
@@ -139,10 +167,14 @@ impl<P: Parser, Q: Parser> Shl<Q> for Combinable<P> {
     }
 }
 
-impl<O, F: FnMut(TokenStream) -> ParseResult<O>> Parser for F {
+impl<O, F> Parse for F
+where
+    F: for<'t> FnMut(Tokens<'t>, &mut Context) -> MaybeParsed<'t, O>,
+{
     type Output = O;
+
     #[inline(always)]
-    fn parse<'a>(&mut self, tokens: TokenStream<'a>) -> ParseResult<'a, Self::Output> {
-        self(tokens)
+    fn parse<'a>(&mut self, tokens: Tokens<'a>, ctx: &mut Context) -> MaybeParsed<'a, O> {
+        self(tokens, ctx)
     }
 }

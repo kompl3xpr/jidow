@@ -4,7 +4,7 @@ use crate::{
     parser::{
         ast::{Expr, Stmt},
         base::*,
-        Parser,
+        Parse,
     },
     tokens::Keyword::*,
 };

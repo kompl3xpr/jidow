@@ -1,4 +1,6 @@
-use super::{error::ErrorInfo, tokens::Token, LexcialError, TokenInfo, Tokenizer};
+use crate::locate::Located;
+
+use super::{error::ErrorInfo, tokens::Token, LexcialError, Tokenizer};
 
 impl<'src> Tokenizer<'src> {
     pub(super) fn next_char(&mut self) -> Option<char> {
@@ -31,17 +33,17 @@ impl<'src> Tokenizer<'src> {
         self.chars.peek().map(|x| *x)
     }
 
-    pub(super) fn success(&mut self, token: Token) -> TokenInfo {
+    pub(super) fn success(&mut self, token: Token) -> Located<Token> {
         let d_col = self.buf.len();
         self.buf.clear();
         let (line, col) = match d_col <= self.col {
             true => (self.line, self.col - d_col),
             _ => (self.line - 1, self.last_col),
         };
-        TokenInfo { line, col, token }
+        Located::<Token>::new(token, line, col)
     }
 
-    pub(super) fn success_then<F>(&mut self, into_token: F) -> Result<TokenInfo, LexcialError>
+    pub(super) fn success_then<F>(&mut self, into_token: F) -> Result<Located<Token>, LexcialError>
     where
         F: FnOnce(String) -> Result<Token, ErrorInfo>,
     {
@@ -52,17 +54,13 @@ impl<'src> Tokenizer<'src> {
             _ => (self.line - 1, self.last_col),
         };
         into_token(token.into_iter().collect())
-            .map_err(|info| self.fail(info))
-            .map(|token| TokenInfo { line, col, token })
+            .map_err(|t| self.fail(t))
+            .map(|t| Located::<Token>::new(t, line, col))
     }
 
     pub(super) fn fail(&mut self, info: ErrorInfo) -> LexcialError {
         self.buf.clear();
-        LexcialError {
-            line: self.line,
-            col: self.col,
-            info,
-        }
+        LexcialError(Located::new(info, self.line, self.col))
     }
 
     pub(super) fn remove_buf(&mut self) -> Vec<char> {

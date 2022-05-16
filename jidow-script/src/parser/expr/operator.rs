@@ -1,6 +1,6 @@
 use crate::{
     grammar,
-    parser::Parser,
+    parser::Parse,
     tokens::{Keyword::*, Punct::*},
 };
 

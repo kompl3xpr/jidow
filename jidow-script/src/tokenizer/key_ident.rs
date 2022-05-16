@@ -1,6 +1,11 @@
+use crate::locate::Located;
+
 use super::{
-    tokens::{Keyword::*, Token::*},
-    LexcialError, TokenInfo, Tokenizer,
+    tokens::{
+        Keyword::*,
+        Token::{self, *},
+    },
+    LexcialError, Tokenizer,
 };
 
 #[rustfmt::skip]
@@ -28,7 +33,7 @@ pub(super) enum State {
 
 impl<'src> Tokenizer<'src> {
     #[rustfmt::skip]
-    pub(super) fn keyword_or_ident_state(&mut self, init: char) -> Result<TokenInfo, LexcialError> {
+    pub(super) fn keyword_or_ident_state(&mut self, init: char) -> Result<Located<Token>, LexcialError> {
         let mut state = match init {
             'a' => State::A,
             'b' => State::B,
@@ -153,7 +158,7 @@ impl<'src> Tokenizer<'src> {
         }
     }
 
-    pub(super) fn ident_state(&mut self) -> Result<TokenInfo, LexcialError> {
+    pub(super) fn ident_state(&mut self) -> Result<Located<Token>, LexcialError> {
         while let Some(chr) = self.peek_char() {
             if chr.is_whitespace() || (chr.is_ascii_punctuation() && chr != '_') {
                 break;

@@ -1,7 +1,10 @@
-use super::{LexcialError, TokenInfo, Tokenizer};
-use crate::tokenizer::{
-    error::ErrorInfo::{self, *},
-    tokens::Token,
+use super::{LexcialError, Tokenizer};
+use crate::{
+    locate::Located,
+    tokenizer::{
+        error::ErrorInfo::{self, *},
+        tokens::Token,
+    },
 };
 use std::time::Duration;
 
@@ -24,7 +27,7 @@ enum State {
 use State::*;
 
 impl<'src> Tokenizer<'src> {
-    pub(super) fn duration_state(&mut self) -> Result<TokenInfo, LexcialError> {
+    pub(super) fn duration_state(&mut self) -> Result<Located<Token>, LexcialError> {
         self.ignore_last();
         let mut state = State::Begin;
         let [mut hour, mut min, mut sec, mut ms] = [0, 0, 0, 0];

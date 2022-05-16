@@ -10,5 +10,5 @@ A lightweight and easy-to-use mouse & keyboard automation tool.
 - [ ] Windows, Linux & macOS
 - [ ] Official support for Chinese & English
 - [ ] Third-Party-friendly localization interface
-- [ ] GUI editor and executor
+- [x] GUI editor and executor
 - [ ] Customizable hotkey bindings for script execution

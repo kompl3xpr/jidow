@@ -1,11 +1,16 @@
+use crate::locate::Located;
+
 use super::{
-    tokens::{Punct::*, Token::*},
+    tokens::{
+        Punct::*,
+        Token::{self, *},
+    },
     ErrorInfo::*,
-    LexcialError, TokenInfo, Tokenizer,
+    LexcialError, Tokenizer,
 };
 
 impl<'src> Tokenizer<'src> {
-    pub(super) fn punct_state(&mut self, init: char) -> Result<TokenInfo, LexcialError> {
+    pub(super) fn punct_state(&mut self, init: char) -> Result<Located<Token>, LexcialError> {
         let mut state = String::from(init);
         while let Some(chr) = self.peek_char() {
             match chr {

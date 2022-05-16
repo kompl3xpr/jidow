@@ -1,4 +1,4 @@
-use super::{ast::Expr, base::*, Parser};
+use super::{ast::Expr, base::*, Parse};
 use crate::grammar;
 use crate::tokenizer::tokens::Punct::*;
 

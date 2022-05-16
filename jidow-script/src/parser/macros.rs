@@ -2,9 +2,12 @@
 macro_rules! grammar {
     ($name: ident : $ty: ty => let [$($cmb: tt)*] in [$($args: ident)*] return $out: block) => {
         #[allow(unused)]
-        pub fn $name(tokens: $crate::parser::TokenStream) -> $crate::parser::ParseResult<$ty> {
+        pub fn $name<'t>(
+            tokens: $crate::parser::Tokens<'t>,
+            ctx: &mut $crate::parser::Context,
+        ) -> $crate::parser::MaybeParsed<'t, $ty> {
             let mut p = $crate::combine!([] $($cmb)*);
-            p.map(|$crate::nested_tuple![[] $($args)*]| $out).parse(tokens)
+            p.map(|$crate::nested_tuple![[] $($args)*]| $out).parse(tokens, ctx)
         }
     };
 }

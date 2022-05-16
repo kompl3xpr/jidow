@@ -1,7 +1,7 @@
 #![allow(unused)]
 
 use eframe::{
-    egui::{self, TextEdit, SidePanel},
+    egui::{self, SidePanel, TextEdit},
     run_native, App, NativeOptions,
 };
 use jidow_script::run_script;
@@ -38,7 +38,9 @@ impl Jidow {
 
 impl App for Jidow {
     fn update(&mut self, ctx: &eframe::egui::Context, _frame: &mut eframe::Frame) {
-        let left = SidePanel::left("left").resizable(false).default_width(150.0);
+        let left = SidePanel::left("left")
+            .resizable(false)
+            .default_width(150.0);
         left.show(ctx, |ui| {
             // ui.label("Scripts:");
             // ui.menu_button(self.selected.clone(), |ui| {

@@ -2,7 +2,7 @@ pub mod error;
 pub mod tokens;
 pub use error::LexcialError;
 
-use crate::INDENT;
+use crate::{locate::Located, INDENT};
 const NEG_INDENT: i32 = -INDENT;
 
 use self::{
@@ -11,26 +11,6 @@ use self::{
     tokens::Token,
 };
 use std::{iter::Peekable, str::Chars};
-
-#[derive(Debug, Clone)]
-pub struct TokenInfo {
-    pub token: Token,
-    pub line: usize,
-    pub col: usize,
-}
-
-impl TokenInfo {
-    pub(super) fn new(token: Token, line: usize, col: usize) -> Self {
-        Self { token, line, col }
-    }
-    pub(super) fn replaced(&self, token: Token) -> Self {
-        Self {
-            token,
-            line: self.line,
-            col: self.col,
-        }
-    }
-}
 
 pub struct Tokenizer<'src> {
     chars: Peekable<Chars<'src>>,
@@ -52,66 +32,66 @@ impl<'a> Tokenizer<'a> {
         Self {
             chars: text.chars().peekable(),
             buf: Vec::new(),
-            line: 0,
+            line: 1,
             col: 0,
             last_col: 0,
         }
     }
 
-    pub fn try_tokenize(&mut self) -> Result<Vec<TokenInfo>, LexcialError> {
-        let mut tokens = vec![TokenInfo::new(Token::ScopeBegin, 0, 0)];
-        let mut last_indent: Option<TokenInfo> = None;
+    pub fn try_tokenize(&mut self) -> Result<Vec<Located<Token>>, LexcialError> {
+        let mut tokens = vec![Located::<Token>::new(Token::ScopeBegin, 0, 0)];
+        let mut last_indent: Option<Located<Token>> = None;
         let mut indent_stack: Vec<i32> = vec![0];
 
         while let Some(result) = self.next_token() {
-            let info = result?;
-            match info.token {
+            let token = result?;
+            match *token {
                 Token::Space => continue,
                 Token::Indent(_) => {
-                    last_indent = Some(info);
+                    last_indent = Some(token);
                     continue;
                 }
                 _ => (),
             }
 
-            let indent_info = match last_indent.take() {
+            let indent = match last_indent.take() {
                 None => {
-                    tokens.push(info);
+                    tokens.push(token);
                     continue;
                 }
                 Some(i) => i,
             };
 
-            tokens.push(indent_info.replaced(Token::NextLn));
-            let n = match indent_info.token {
+            tokens.push(Located::new_same(Token::NextLn, &indent));
+            let n = match *indent {
                 Token::Indent(n) => n,
                 _ => unreachable!(),
             };
             match n as i32 - indent_stack.last().unwrap() {
                 INDENT => {
                     indent_stack.push(n as i32);
-                    tokens.push(indent_info.replaced(Token::ScopeBegin));
+                    tokens.push(Located::new_same(Token::ScopeBegin, &indent));
                 }
                 NEG_INDENT => {
                     indent_stack.pop();
-                    tokens.push(indent_info.replaced(Token::ScopeEnd));
+                    tokens.push(Located::new_same(Token::ScopeEnd, &indent));
                 }
                 0 => (),
                 _ => return Err(self.fail(IndentNotWithFourBlank)),
             }
-            tokens.push(info)
+            tokens.push(token)
         }
-        let last_info = tokens.last().unwrap().clone();
-        if !matches!(last_info.token, Token::NextLn) {
-            tokens.push(last_info.replaced(Token::NextLn));
+        let last = tokens.last().unwrap().clone();
+        if !matches!(*last, Token::NextLn) {
+            tokens.push(Located::new_same(Token::NextLn, &last));
         }
         while let Some(_) = indent_stack.pop() {
-            tokens.push(last_info.replaced(Token::ScopeEnd));
+            tokens.push(Located::new_same(Token::ScopeEnd, &last));
         }
         Ok(tokens)
     }
 
-    pub(super) fn next_token(&mut self) -> Option<Result<TokenInfo, LexcialError>> {
+    pub(super) fn next_token(&mut self) -> Option<Result<Located<Token>, LexcialError>> {
         let result = match self.next_char()? {
             '0' => self.numeric_state(numeric::State::Zero),
             c if c.is_digit(10) => self.numeric_state(numeric::State::Dec),

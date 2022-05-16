@@ -1,7 +1,7 @@
 use super::expr;
 use crate::{
     grammar,
-    parser::{ast::Expr, base::*, Parser},
+    parser::{ast::Expr, base::*, Parse},
     tokens::{Keyword::*, Punct::*},
 };
 

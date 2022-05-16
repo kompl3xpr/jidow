@@ -1,20 +1,26 @@
 pub const INDENT: i32 = 4;
 
+pub(crate) mod locate;
+pub(crate) use locate::Located;
 mod error;
-mod interp;
+mod interpreter;
 mod parser;
 mod tokenizer;
-pub use error::ScriptError;
-
-use interp::Interpreter;
-use parser::{error::ParseError, Parser};
-pub(crate) use tokenizer::{tokens, TokenInfo, Tokenizer};
-
+use interpreter::Interpreter;
 pub(crate) use parser::{ast, StatmentParser};
+use parser::{error::ParseError, Context, Parse};
+pub(crate) use tokenizer::{tokens, Tokenizer};
+
+pub use error::ScriptError;
 
 pub fn run_script(source: &str) -> Result<(), ScriptError> {
     let tokens = Tokenizer::new(source).try_tokenize()?;
-    let (ast, rest) = StatmentParser.parse(&tokens)?;
+    let mut context = Context::new();
+    let parsed = StatmentParser.parse(&tokens, &mut context);
+    if let Some(err) = context.error() {
+        return Err(err.into());
+    }
+    let (ast, rest) = parsed.unwrap();
     if !rest.is_empty() {
         return Err(ScriptError::ParseError(ParseError::FailedToParseAll));
     }
