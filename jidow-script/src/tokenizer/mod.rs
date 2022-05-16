@@ -45,7 +45,7 @@ impl<'a> Tokenizer<'a> {
 
         while let Some(result) = self.next_token() {
             let token = result?;
-            match *token {
+            match token.as_inner() {
                 Token::Space => continue,
                 Token::Indent(_) => {
                     last_indent = Some(token);
@@ -62,19 +62,19 @@ impl<'a> Tokenizer<'a> {
                 Some(i) => i,
             };
 
-            tokens.push(Located::new_same(Token::NextLn, &indent));
-            let n = match *indent {
-                Token::Indent(n) => n,
+            tokens.push(indent.as_ref().map(|_| Token::NextLn));
+            let n = match indent.as_inner() {
+                Token::Indent(n) => *n,
                 _ => unreachable!(),
             };
             match n as i32 - indent_stack.last().unwrap() {
                 INDENT => {
                     indent_stack.push(n as i32);
-                    tokens.push(Located::new_same(Token::ScopeBegin, &indent));
+                    tokens.push(indent.as_ref().map(|_| Token::ScopeBegin));
                 }
                 NEG_INDENT => {
                     indent_stack.pop();
-                    tokens.push(Located::new_same(Token::ScopeEnd, &indent));
+                    tokens.push(indent.as_ref().map(|_| Token::ScopeEnd));
                 }
                 0 => (),
                 _ => return Err(self.fail(IndentNotWithFourBlank)),
@@ -82,11 +82,11 @@ impl<'a> Tokenizer<'a> {
             tokens.push(token)
         }
         let last = tokens.last().unwrap().clone();
-        if !matches!(*last, Token::NextLn) {
-            tokens.push(Located::new_same(Token::NextLn, &last));
+        if !matches!(last.as_inner(), Token::NextLn) {
+            tokens.push(last.as_ref().map(|_| Token::NextLn));
         }
         while let Some(_) = indent_stack.pop() {
-            tokens.push(Located::new_same(Token::ScopeEnd, &last));
+            tokens.push(last.as_ref().map(|_| Token::ScopeEnd));
         }
         Ok(tokens)
     }

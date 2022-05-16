@@ -17,10 +17,11 @@ pub fn run_script(source: &str) -> Result<(), ScriptError> {
     let tokens = Tokenizer::new(source).try_tokenize()?;
     let mut context = Context::new();
     let parsed = StatmentParser.parse(&tokens, &mut context);
-    if let Some(err) = context.error() {
-        return Err(err.into());
-    }
-    let (ast, rest) = parsed.unwrap();
+    let (ast, rest) = match parsed {
+        Some(parsed) => parsed,
+        _ => return Err(context.error().unwrap().into()),
+    };
+
     if !rest.is_empty() {
         return Err(ScriptError::ParseError(ParseError::FailedToParseAll));
     }

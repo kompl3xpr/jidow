@@ -1,24 +1,25 @@
+use crate::Located;
 use std::time::Duration;
 
 #[derive(Debug, Clone)]
 pub enum Stmt {
-    Block(Vec<Stmt>),
+    Block(Vec<Located<Stmt>>),
     ForLoop {
-        item: String,
-        array: Box<Expr>,
-        body: Box<Stmt>,
+        item: Located<String>,
+        array: Box<Located<Expr>>,
+        body: Box<Located<Stmt>>,
     },
     Condition {
-        arms: Vec<(Expr, Stmt)>,
-        other: Option<Box<Stmt>>,
+        arms: Vec<(Located<Expr>, Located<Stmt>)>,
+        other: Option<Box<Located<Stmt>>>,
     },
     WhileLoop {
-        cond: Box<Expr>,
-        body: Box<Stmt>,
+        cond: Box<Located<Expr>>,
+        body: Box<Located<Stmt>>,
     },
-    LetBe(String, Box<Expr>),
-    SetTo(String, Box<Expr>),
-    ExprStmt(Box<Expr>),
+    LetBe(Located<String>, Box<Located<Expr>>),
+    SetTo(Located<String>, Box<Located<Expr>>),
+    ExprStmt(Box<Located<Expr>>),
     Break,
     Continue,
     None,
@@ -32,32 +33,32 @@ pub enum Expr {
     LitInt(u32),
     LitFloat(f64),
     LitStr(String),
-    LitArr(Vec<Expr>),
+    LitArr(Vec<Located<Expr>>),
     Var(String),
 
     True,
     False,
 
-    Neg(Box<Expr>),
-    Not(Box<Expr>),
+    Neg(Box<Located<Expr>>),
+    Not(Box<Located<Expr>>),
 
-    Access(Box<Expr>, String),
-    Index(Box<Expr>, Box<Expr>),
+    Access(Box<Located<Expr>>, Located<String>),
+    Index(Box<Located<Expr>>, Box<Located<Expr>>),
 
-    Pow(Box<Expr>, Box<Expr>),
-    Mul(Box<Expr>, Box<Expr>),
-    Div(Box<Expr>, Box<Expr>),
-    Rem(Box<Expr>, Box<Expr>),
-    Add(Box<Expr>, Box<Expr>),
-    Sub(Box<Expr>, Box<Expr>),
-    And(Box<Expr>, Box<Expr>),
-    Or(Box<Expr>, Box<Expr>),
+    Pow(Box<Located<Expr>>, Box<Located<Expr>>),
+    Mul(Box<Located<Expr>>, Box<Located<Expr>>),
+    Div(Box<Located<Expr>>, Box<Located<Expr>>),
+    Rem(Box<Located<Expr>>, Box<Located<Expr>>),
+    Add(Box<Located<Expr>>, Box<Located<Expr>>),
+    Sub(Box<Located<Expr>>, Box<Located<Expr>>),
+    And(Box<Located<Expr>>, Box<Located<Expr>>),
+    Or(Box<Located<Expr>>, Box<Located<Expr>>),
 
-    Lt(Box<Expr>, Box<Expr>),
-    Gt(Box<Expr>, Box<Expr>),
-    Eq(Box<Expr>, Box<Expr>),
-    Leq(Box<Expr>, Box<Expr>),
-    Geq(Box<Expr>, Box<Expr>),
+    Lt(Box<Located<Expr>>, Box<Located<Expr>>),
+    Gt(Box<Located<Expr>>, Box<Located<Expr>>),
+    Eq(Box<Located<Expr>>, Box<Located<Expr>>),
+    Leq(Box<Located<Expr>>, Box<Located<Expr>>),
+    Geq(Box<Located<Expr>>, Box<Located<Expr>>),
 
-    Call(Box<Expr>, Vec<Expr>),
+    Call(Box<Located<Expr>>, Vec<Located<Expr>>),
 }

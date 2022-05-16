@@ -1,5 +1,8 @@
-use super::{error::RuntimeError::*, Interpreter, RuntimeResult};
-use crate::ast::Expr::{self, Add, And, Div, Eq, Geq, Gt, Leq, Lt, Mul, Or, Pow, Rem, Sub};
+use super::{error::ErrorInfo::*, Interpreter, RuntimeResult};
+use crate::{
+    ast::Expr::{self, Add, And, Div, Eq, Geq, Gt, Leq, Lt, Mul, Or, Pow, Rem, Sub},
+    locate::Located,
+};
 use jidow_core::{Color, KeyCode};
 use std::time::Duration;
 
@@ -45,8 +48,8 @@ pub trait Object: Send + Sync {
 }
 
 impl<'a> Interpreter<'a> {
-    pub(super) fn eval(&mut self, expr: &Expr) -> RuntimeResult<Value> {
-        match expr {
+    pub(super) fn eval(&mut self, expr: &Located<Expr>) -> RuntimeResult<Value> {
+        match expr.as_inner() {
             Expr::HexColor(x) => Ok(Value::Color(Color::rgb_from_u32(*x))),
             Expr::Duration(x) => Ok(Value::Duration(*x)),
             Expr::LitInt(x) => Ok(Value::Integer(*x as i32)),
@@ -62,13 +65,13 @@ impl<'a> Interpreter<'a> {
             Expr::Neg(x) => match self.eval(x)? {
                 Value::Integer(i) => Ok(Value::Integer(-i)),
                 Value::Float(f) => Ok(Value::Float(-f)),
-                other => Err(TypeError("Numeric", other.type_name())),
+                other => Err(x.here(TypeError("Numeric", other.type_name())))?,
             },
 
             Pow(x, y) | Mul(x, y) | Div(x, y) | Add(x, y) | Sub(x, y) | Rem(x, y) => {
                 type IntFn = &'static dyn Fn(i32, i32) -> i32;
                 type FltFn = &'static dyn Fn(f64, f64) -> f64;
-                let (int_fn, flt_fn): (IntFn, FltFn) = match expr {
+                let (int_fn, flt_fn): (IntFn, FltFn) = match expr.as_inner() {
                     Pow(_, _) => (&|x, y| x.pow(y as u32), &f64::powf),
                     Mul(_, _) => (&|x, y| x * y, &|x, y| x * y),
                     Div(_, _) => (&|x, y| x / y, &|x, y| x / y),
@@ -82,33 +85,35 @@ impl<'a> Interpreter<'a> {
                     (Value::Integer(x), Value::Float(y)) => Ok(Value::Float(flt_fn(x as f64, y))),
                     (Value::Float(x), Value::Integer(y)) => Ok(Value::Float(flt_fn(x, y as f64))),
                     (Value::Float(x), Value::Float(y)) => Ok(Value::Float(flt_fn(x, y))),
-                    (x, Value::Integer(_) | Value::Float(_)) | (_, x) => {
-                        Err(TypeError("Number", x.type_name()))
+                    (a, Value::Integer(_) | Value::Float(_)) => {
+                        Err(x.here(TypeError("Number", a.type_name())))?
                     }
+                    (_, b) => Err(y.here(TypeError("Number", b.type_name())))?,
                 }
             }
 
             Expr::Not(x) => match self.eval(x)? {
                 Value::Boolean(x) => Ok(Value::Boolean(!x)),
-                other => Err(TypeError("Boolean", other.type_name())),
+                other => Err(x.here(TypeError("Boolean", other.type_name())))?,
             },
 
             And(x, y) | Or(x, y) => {
-                let op: &'static dyn Fn(bool, bool) -> bool = match expr {
+                let op: &'static dyn Fn(bool, bool) -> bool = match expr.as_inner() {
                     And(_, _) => &|x, y| x && y,
                     Or(_, _) => &|x, y| x || y,
                     _ => unreachable!(),
                 };
                 match (self.eval(x)?, self.eval(y)?) {
                     (Value::Boolean(x), Value::Boolean(y)) => Ok(Value::Boolean(op(x, y))),
-                    (x, Value::Boolean(_)) | (_, x) => Err(TypeError("Boolean", x.type_name())),
+                    (a, Value::Boolean(_)) => Err(x.here(TypeError("Boolean", a.type_name())))?,
+                    (_, b) => Err(y.here(TypeError("Boolean", b.type_name())))?,
                 }
             }
 
             Lt(x, y) | Gt(x, y) | Eq(x, y) | Leq(x, y) | Geq(x, y) => {
                 type IntFn = &'static dyn Fn(i32, i32) -> bool;
                 type FltFn = &'static dyn Fn(f64, f64) -> bool;
-                let (int_fn, flt_fn): (IntFn, FltFn) = match expr {
+                let (int_fn, flt_fn): (IntFn, FltFn) = match expr.as_inner() {
                     Lt(_, _) => (&|x, y| x < y, &|x, y| x < y),
                     Gt(_, _) => (&|x, y| x > y, &|x, y| x > y),
                     Leq(_, _) => (&|x, y| x <= y, &|x, y| x <= y),
@@ -121,31 +126,35 @@ impl<'a> Interpreter<'a> {
                     (Value::Integer(x), Value::Float(y)) => Ok(Value::Boolean(flt_fn(x as f64, y))),
                     (Value::Float(x), Value::Integer(y)) => Ok(Value::Boolean(flt_fn(x, y as f64))),
                     (Value::Float(x), Value::Float(y)) => Ok(Value::Boolean(flt_fn(x, y))),
-                    (x, Value::Integer(_) | Value::Float(_)) | (_, x) => {
-                        Err(TypeError("Number", x.type_name()))
+                    (a, Value::Integer(_) | Value::Float(_)) => {
+                        Err(x.here(TypeError("Number", a.type_name())))?
                     }
+                    (_, b) => Err(y.here(TypeError("Number", b.type_name())))?,
                 }
             }
 
             Expr::Var(var) => {
                 // to be optimized...
                 let value = self.env.get(var).cloned();
-                value.ok_or(VariableNotFound(var.into()))
+                value.ok_or(expr.here(VariableNotFound(var.into())).into())
             }
 
             Expr::Access(obj, member) => match self.eval(obj)? {
-                Value::Object(obj) => obj
-                    .access(member)
-                    .ok_or(MemberNotFoundInObject(member.into())),
-                other => Err(TypeError("Object", other.type_name())),
+                Value::Object(obj) => obj.access(member.as_inner()).ok_or_else(|| {
+                    member
+                        .here(MemberNotFoundInObject(member.cloned().into_inner()))
+                        .into()
+                }),
+                other => Err(obj.here(TypeError("Object", other.type_name())))?,
             },
 
-            Expr::Index(arr, idx) => match (self.eval(arr)?, self.eval(idx)?) {
-                (Value::Array(arr), Value::Integer(idx)) => {
-                    arr.get(idx as usize).cloned().ok_or(IndexOutOfBounds(idx))
-                }
-                (x, Value::Integer(_)) => Err(TypeError("Array", x.type_name())),
-                (_, x) => Err(TypeError("Integer", x.type_name())),
+            Expr::Index(arr, index) => match (self.eval(arr)?, self.eval(index)?) {
+                (Value::Array(arr), Value::Integer(idx)) => arr
+                    .get(idx as usize)
+                    .cloned()
+                    .ok_or_else(|| index.here(IndexOutOfBounds(idx)).into()),
+                (x, Value::Integer(_)) => Err(arr.here(TypeError("Array", x.type_name())))?,
+                (_, x) => Err(index.here(TypeError("Integer", x.type_name())))?,
             },
 
             Expr::Call(func, args) => {
@@ -155,7 +164,7 @@ impl<'a> Interpreter<'a> {
                     .collect::<Result<Vec<_>, _>>()?;
                 match self.eval(func)? {
                     Value::Func(func) => Ok(func.call(args)),
-                    other => Err(TypeError("Function", other.type_name())),
+                    other => Err(func.here(TypeError("Function", other.type_name())))?,
                 }
             }
         }

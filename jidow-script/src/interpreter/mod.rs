@@ -1,4 +1,4 @@
-use crate::ast::Stmt;
+use crate::{ast::Stmt, locate::Located};
 
 mod env;
 use env::Env;
@@ -13,13 +13,13 @@ pub mod error;
 pub type RuntimeResult<T> = Result<T, RuntimeError>;
 
 pub struct Interpreter<'ast> {
-    ast: &'ast Stmt,
+    ast: &'ast Located<Stmt>,
     env: Env<'ast>,
     control: Option<ControlFlow>,
 }
 
 impl<'ast> Interpreter<'ast> {
-    pub fn new(ast: &'ast Stmt) -> Self {
+    pub fn new(ast: &'ast Located<Stmt>) -> Self {
         let env = Env::new();
         let control = None;
         Self { ast, env, control }

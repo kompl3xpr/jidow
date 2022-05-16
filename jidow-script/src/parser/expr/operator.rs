@@ -1,5 +1,6 @@
 use crate::{
     grammar,
+    locate::Located,
     parser::Parse,
     tokens::{Keyword::*, Punct::*},
 };
@@ -20,8 +21,9 @@ grammar! {mul_div_rem_op: Oprt =>
     let [[Oprt::Mul] <<.Asterisk | [Oprt::Div] <<.Slash | [Oprt::Rem] <<.Percent] in [op]
     return { op }
 }
-grammar! {neg_not_op: Oprt =>
-    let [[Oprt::Neg] <<.DoubleMinus | [Oprt::Not] <<@Not] in [op]
+grammar! {neg_not_op: Located<Oprt> =>
+    let [.DoubleMinus <m> |x| { x.here(Oprt::Neg) }
+    | (@Not <m> |x| { x.here(Oprt::Not) })] in [op]
     return{ op }
 }
 grammar! {log_op: Oprt =>

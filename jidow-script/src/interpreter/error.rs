@@ -1,7 +1,11 @@
+use crate::locate::Located;
 use std::fmt::Display;
 
 #[derive(Debug, Clone)]
-pub enum RuntimeError {
+pub struct RuntimeError(Located<ErrorInfo>);
+
+#[derive(Debug, Clone)]
+pub enum ErrorInfo {
     // (Expected, Found)
     TypeError(&'static str, &'static str),
     VariableNotFound(String),
@@ -16,4 +20,11 @@ impl Display for RuntimeError {
         write!(f, "{:?}", self)
     }
 }
+
 impl std::error::Error for RuntimeError {}
+
+impl From<Located<ErrorInfo>> for RuntimeError {
+    fn from(e: Located<ErrorInfo>) -> Self {
+        Self(e)
+    }
+}

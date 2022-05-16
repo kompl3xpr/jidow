@@ -1,4 +1,4 @@
-use crate::locate::Located;
+use crate::{locate::Located, INDENT};
 
 use super::{tokens::Token, ErrorInfo::*, LexcialError, Tokenizer};
 
@@ -59,7 +59,7 @@ impl<'src> Tokenizer<'src> {
                     SpaceState::Other => SpaceState::Other,
                 },
                 '\t' => match state {
-                    SpaceState::Indent(_) => return Err(self.fail(TabAsIndent)),
+                    SpaceState::Indent(n) => SpaceState::Indent(n + INDENT as u32),
                     SpaceState::Other => SpaceState::Other,
                 },
                 '\n' => match state {
