@@ -48,7 +48,7 @@ pub trait Object: Send + Sync {
 }
 
 impl<'a> Interpreter<'a> {
-    pub(super) fn eval(&mut self, expr: &Located<Expr>) -> RuntimeResult<Value> {
+    pub fn eval(&mut self, expr: &Located<Expr>) -> RuntimeResult<Value> {
         match expr.as_inner() {
             Expr::HexColor(x) => Ok(Value::Color(Color::rgb_from_u32(*x))),
             Expr::Duration(x) => Ok(Value::Duration(*x)),
@@ -142,7 +142,7 @@ impl<'a> Interpreter<'a> {
             Expr::Access(obj, member) => match self.eval(obj)? {
                 Value::Object(obj) => obj.access(member.as_inner()).ok_or_else(|| {
                     member
-                        .here(MemberNotFoundInObject(member.cloned().into_inner()))
+                        .here(FailedToAccess(member.as_inner().clone()))
                         .into()
                 }),
                 other => Err(obj.here(TypeError("Object", other.type_name())))?,

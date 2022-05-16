@@ -8,6 +8,5 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-jidow-core = {path = "../jidow-core/"}
 jidow-script = {path = "../jidow-script/"}
 eframe = "0.18.0"

@@ -2,7 +2,9 @@ pub mod error;
 pub mod tokens;
 pub use error::LexcialError;
 
-use crate::{locate::Located, INDENT};
+const INDENT: i32 = 4;
+
+use crate::locate::Located;
 const NEG_INDENT: i32 = -INDENT;
 
 use self::{

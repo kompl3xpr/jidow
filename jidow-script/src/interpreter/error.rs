@@ -6,12 +6,12 @@ pub struct RuntimeError(Located<ErrorInfo>);
 
 #[derive(Debug, Clone)]
 pub enum ErrorInfo {
-    // (Expected, Found)
+    /// `(Expected, Found)`
     TypeError(&'static str, &'static str),
     VariableNotFound(String),
-    MemberNotFoundInObject(String),
-    AttemptToModifyGlobalVar(String),
-    AttemptToShadowGlobalVar(String),
+    FailedToAccess(String),
+    WriteGlobalVar(String),
+    ShadowGlobalVar(String),
     IndexOutOfBounds(i32),
 }
 

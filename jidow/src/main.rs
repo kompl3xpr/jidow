@@ -4,7 +4,8 @@ use eframe::{
     egui::{self, SidePanel, TextEdit},
     run_native, App, NativeOptions,
 };
-use jidow_script::run_script;
+use jidow_script;
+use std::sync::mpsc::Receiver;
 
 const EXAMPLE: &str = r#"~~~~ Here's an example script! ~~~~
 
@@ -63,9 +64,12 @@ impl App for Jidow {
             );
             if ui.button("Run").clicked() {
                 self.message.clear();
-                match run_script(&self.script) {
-                    Err(err) => self.message = format!("{:?}", err),
-                    _ => (),
+                match jidow_script::parse(&self.script) {
+                    Ok(ast) => match jidow_script::run(&ast) {
+                        Err(err) => self.message = format!("{:?}", err),
+                        _ => (),
+                    },
+                    Err(_) => todo!(),
                 }
             }
             ui.label(&self.message);
@@ -74,12 +78,11 @@ impl App for Jidow {
 }
 
 fn main() {
-    run_native(
-        "Jidow",
-        NativeOptions {
-            resizable: false,
-            ..Default::default()
-        },
-        Box::new(|_| Box::new(Jidow::new())),
-    );
+    jidow_script::init_output_channel();
+    let app = Jidow::new();
+    let options = NativeOptions {
+        resizable: false,
+        ..Default::default()
+    };
+    run_native("Jidow", options, Box::new(|_| Box::new(app)));
 }

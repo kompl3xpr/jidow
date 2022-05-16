@@ -1,6 +1,6 @@
 use super::expr::expr;
+use super::macros::*;
 use crate::{
-    grammar,
     locate::Located,
     parser::{
         ast::{Expr, Stmt},
@@ -72,8 +72,7 @@ grammar! {_cond2: (Vec<(Located<Expr>, Located<Stmt>)>, Option<Located<Stmt>>) =
 }
 grammar! {_cond3: (Vec<(Located<Expr>, Located<Stmt>)>, Option<Located<Stmt>>) =>
     let [(_cond1 & _cond2) <m> |x y| {y.0.push(x); y}
-        |(@Do>> next_ln>> stmt) <m> |x| {(vec![], Some(x))}
-        ]
+        |(@Do>> next_ln>> stmt) <m> |x| {(vec![], Some(x))}]
     in [x]
     return { x }
 }

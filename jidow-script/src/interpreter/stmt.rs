@@ -13,7 +13,7 @@ pub(super) enum ControlFlow {
 }
 
 impl<'a> Interpreter<'a> {
-    pub(super) fn exec(&mut self, stmt: &'a Located<Stmt>) -> RuntimeResult<()> {
+    pub fn exec(&mut self, stmt: &'a Located<Stmt>) -> RuntimeResult<()> {
         match stmt.as_inner() {
             Stmt::Block(stmts) => {
                 // RAII is used here, which means that
@@ -29,7 +29,7 @@ impl<'a> Interpreter<'a> {
             Stmt::LetBe(var, expr) => {
                 let value = self.eval(expr)?;
                 if GLOBAL.contains_key(var.as_inner().as_str()) {
-                    return Err(var.here(AttemptToShadowGlobalVar(var.cloned().into_inner())))?;
+                    return Err(var.here(ShadowGlobalVar(var.as_inner().clone())))?;
                 }
                 self.env.insert(var.as_inner(), value);
             }
@@ -42,10 +42,8 @@ impl<'a> Interpreter<'a> {
                 let value = self.eval(expr)?;
                 match self.env.get_mut(var.as_inner()) {
                     Ok(Some(val)) => *val = value,
-                    Ok(None) => return Err(var.here(VariableNotFound(var.cloned().into_inner())))?,
-                    Err(()) => {
-                        return Err(var.here(AttemptToModifyGlobalVar(var.cloned().into_inner())))?
-                    }
+                    Ok(None) => return Err(var.here(VariableNotFound(var.as_inner().clone())))?,
+                    Err(()) => return Err(var.here(WriteGlobalVar(var.as_inner().clone())))?,
                 }
             }
 

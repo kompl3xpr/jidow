@@ -1,6 +1,5 @@
-use crate::{locate::Located, INDENT};
-
-use super::{tokens::Token, ErrorInfo::*, LexcialError, Tokenizer};
+use super::{tokens::Token, ErrorInfo::*, LexcialError, Tokenizer, INDENT};
+use crate::locate::Located;
 
 pub(super) enum SpaceState {
     Indent(u32),

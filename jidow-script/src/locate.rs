@@ -60,14 +60,7 @@ impl<T> Located<T> {
     }
 }
 
-impl<T: Clone> Located<T> {
-    pub fn cloned(&self) -> Self {
-        Self::new(self.inner.clone(), self.line(), self.column())
-    }
-}
-
-#[rustfmt::skip]
-impl<T> /* ApplicativeFunctor<T> for */ Located<T> {
+impl<T> Located<T> {
     #[inline]
     pub fn map<U>(self, mut f: impl FnMut(T) -> U) -> Located<U> {
         let (line, column) = self.location();
@@ -101,6 +94,7 @@ impl<T: Clone> Clone for Located<T> {
         Self::new(self.inner.clone(), self.line(), self.column())
     }
 }
+
 impl<T: Copy> Copy for Located<T> {}
 
 impl<T: Debug> Debug for Located<T> {

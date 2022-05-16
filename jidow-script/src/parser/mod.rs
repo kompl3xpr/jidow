@@ -1,22 +1,22 @@
-pub mod ast;
 mod base;
 mod context;
-pub mod error;
 mod expr;
-mod macros;
 mod stmt;
+mod macros;
 
+
+pub mod ast;
+pub mod error;
+pub use self::context::Context;
 pub use {expr::expr as ExpressionParser, stmt::stmt as StatmentParser};
-
-use std::ops::{BitAnd, BitOr, BitXor, Shl};
 
 use crate::{tokenizer::tokens::Token, Located};
 use error::ParseError;
+use std::ops::{BitAnd, BitOr, BitXor, Shl};
 
-pub(crate) use self::context::Context;
 
-pub(crate) type MaybeParsed<'a, T> = Option<(T, Tokens<'a>)>;
-pub(crate) type Tokens<'a> = &'a [Located<Token>];
+pub(super) type MaybeParsed<'a, T> = Option<(T, Tokens<'a>)>;
+pub(super) type Tokens<'a> = &'a [Located<Token>];
 
 pub trait Parse: Sized {
     type Output;
