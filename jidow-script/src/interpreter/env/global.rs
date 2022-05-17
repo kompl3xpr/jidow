@@ -120,7 +120,8 @@ pub static GLOBAL: Lazy<HashMap<&'static str, Value>> = Lazy::new(|| {
         ("mrelease", Value::Func(&mrelease)),
         ("wheel_down", Value::Func(&wheel_down)),
         ("wheel_up", Value::Func(&wheel_up)),
-        ("range", Value::Func(&range),)
+        ("range", Value::Func(&range)),
+        ("fmt", Value::Func(&fmt)),
     ])
 });
 

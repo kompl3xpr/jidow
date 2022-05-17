@@ -20,13 +20,13 @@ for i in range: 0 10000000 do
     if i = 10 do
         break
     Cursor.move: 10 10
-    lclick:
-    sleep: 0h0s500ms ~ or just write `500ms`
+    lclick
+    sleep: 0h0s500ms
     if i % 2 = 0 do
         continue
-    print: i "->" Screen.color: Cursor.position
+    print: fmt: "{}: {}" i Screen.color: Cursor.position
 
-print: "Position:" i ~ which is defined in Line 4
+print: "Position:" i ~ defined in Line 4
 "#;
 
 struct Jidow {

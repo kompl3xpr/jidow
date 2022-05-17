@@ -4,7 +4,7 @@ use crate::{
     locate::Located,
 };
 use jidow_core::{Color, KeyCode};
-use std::time::Duration;
+use std::{fmt::Debug, time::Duration};
 
 #[derive(Clone)]
 pub enum Value {
@@ -37,6 +37,25 @@ impl Value {
             Value::Func(_) => "Function",
             Value::Object(_) => "Object",
             Value::Range(_, _, _) => "Range",
+        }
+    }
+}
+
+impl Debug for Value {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Value::Null => write!(f, "null"),
+            Value::Array(vals) => f.debug_list().entries(vals).finish(),
+            Value::Color(color) => write!(f, "{:?}", color),
+            Value::Duration(dur) => write!(f, "{:?}", dur),
+            Value::Boolean(b) => write!(f, "{}", b),
+            Value::Integer(n) => write!(f, "{}", n),
+            Value::Float(n) => write!(f, "{:.4}", n),
+            Value::Str(s) => write!(f, "{}", s),
+            Value::KeyCode(k) => write!(f, "{:?}", k),
+            Value::Func(_) => write!(f, "<Function>"),
+            Value::Object(_) => write!(f, "<Object>"),
+            Value::Range(_, _, _) => write!(f, "<Range>"),
         }
     }
 }

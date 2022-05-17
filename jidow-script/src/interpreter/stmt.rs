@@ -33,9 +33,12 @@ impl<'a> Interpreter<'a> {
                 }
                 self.env.insert(var.as_inner(), value);
             }
-            Stmt::ExprStmt(expr) => {
-                self.eval(expr)?;
-            }
+            Stmt::ExprStmt(expr) => match self.eval(expr)? {
+                Value::Func(f) => {
+                    f.call(vec![]);
+                }
+                _ => {}
+            },
             Stmt::None => {}
 
             Stmt::SetTo(var, expr) => {
@@ -70,7 +73,7 @@ impl<'a> Interpreter<'a> {
                             Some(neg) => Box::new(iter.rev().step_by(-neg as usize)),
                             None => Box::new(iter),
                         }
-                    },
+                    }
                     other => return Err(array.here(TypeError("Array", other.type_name())))?,
                 };
                 for val in values {
