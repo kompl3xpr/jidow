@@ -1,9 +1,9 @@
-use std::{error::Error, fmt::Display};
+use std::{error::Error, fmt::{Display, Debug}};
 
 use crate::locate::Located;
 
-#[derive(Debug, Clone)]
-pub struct LexcialError(pub Located<ErrorInfo>);
+#[derive(Clone)]
+pub struct TokenError(pub Located<ErrorInfo>);
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub enum ErrorInfo {
@@ -28,10 +28,16 @@ pub enum ErrorInfo {
     IndentNotWithFourBlank,
 }
 
-impl Display for LexcialError {
+impl Debug for TokenError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl Display for TokenError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{:?}", self.0)
     }
 }
 
-impl Error for LexcialError {}
+impl Error for TokenError {}

@@ -1,6 +1,6 @@
 use crate::locate::Located;
 
-use super::{error::ErrorInfo, tokens::Token, LexcialError, Tokenizer};
+use super::{error::ErrorInfo, tokens::Token, TokenError, Tokenizer};
 
 impl<'src> Tokenizer<'src> {
     pub(super) fn next_char(&mut self) -> Option<char> {
@@ -43,7 +43,7 @@ impl<'src> Tokenizer<'src> {
         Located::<Token>::new(token, line, col)
     }
 
-    pub(super) fn success_then<F>(&mut self, into_token: F) -> Result<Located<Token>, LexcialError>
+    pub(super) fn success_then<F>(&mut self, into_token: F) -> Result<Located<Token>, TokenError>
     where
         F: FnOnce(String) -> Result<Token, ErrorInfo>,
     {
@@ -58,9 +58,9 @@ impl<'src> Tokenizer<'src> {
             .map(|t| Located::<Token>::new(t, line, col))
     }
 
-    pub(super) fn fail(&mut self, info: ErrorInfo) -> LexcialError {
+    pub(super) fn fail(&mut self, info: ErrorInfo) -> TokenError {
         self.buf.clear();
-        LexcialError(Located::new(info, self.line, self.col))
+        TokenError(Located::new(info, self.line, self.col))
     }
 
     pub(super) fn remove_buf(&mut self) -> Vec<char> {

@@ -19,7 +19,7 @@ grammar! {may_call: Option<Vec<Located<Expr>>> =>
         | [None]] in [x]
     return { x }
 }
-grammar! {args: Vec<Located<Expr>> => let [(cmp & args) <m> collect | [vec![]]] in [x] return { x }}
+grammar! {args: Vec<Located<Expr>> => let [(expr & args) <m> collect | [vec![]]] in [x] return { x }}
 
 grammar! {access: Located<Expr> => let [atom & _access] in [x y] return {
     let loc = x.here(());

@@ -1,4 +1,4 @@
-use super::{tokens::Token, ErrorInfo::*, LexcialError, Tokenizer, INDENT};
+use super::{tokens::Token, ErrorInfo::*, TokenError, Tokenizer, INDENT};
 use crate::locate::Located;
 
 pub(super) enum SpaceState {
@@ -7,7 +7,7 @@ pub(super) enum SpaceState {
 }
 
 impl<'src> Tokenizer<'src> {
-    pub(super) fn string_state(&mut self) -> Result<Located<Token>, LexcialError> {
+    pub(super) fn string_state(&mut self) -> Result<Located<Token>, TokenError> {
         enum State {
             Open,
             Close,
@@ -49,7 +49,7 @@ impl<'src> Tokenizer<'src> {
         }
     }
 
-    pub(super) fn space_state(&mut self, init: SpaceState) -> Result<Located<Token>, LexcialError> {
+    pub(super) fn space_state(&mut self, init: SpaceState) -> Result<Located<Token>, TokenError> {
         let mut state = init;
         while let Some(chr) = self.peek_char() {
             state = match chr {
@@ -75,7 +75,7 @@ impl<'src> Tokenizer<'src> {
         }
     }
 
-    pub(super) fn hexcolor_state(&mut self) -> Result<Located<Token>, LexcialError> {
+    pub(super) fn hexcolor_state(&mut self) -> Result<Located<Token>, TokenError> {
         self.ignore_last();
         let mut state: usize = 0;
         while let Some(chr) = self.peek_char() {
@@ -97,7 +97,7 @@ impl<'src> Tokenizer<'src> {
         self.success_then(|s| Ok(Token::HexColor(u32::from_str_radix(&s, 16).unwrap())))
     }
 
-    pub(super) fn comment_state(&mut self) -> Result<Located<Token>, LexcialError> {
+    pub(super) fn comment_state(&mut self) -> Result<Located<Token>, TokenError> {
         while let Some(chr) = self.peek_char() {
             if chr == '\n' {
                 break;

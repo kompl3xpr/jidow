@@ -4,7 +4,8 @@ use std::collections::{HashMap, LinkedList};
 mod global;
 pub(super) use global::GLOBAL;
 
-mod builtin;
+mod input;
+mod utils;
 
 pub struct Env<'a> {
     frame: Vec<Vec<&'a str>>,

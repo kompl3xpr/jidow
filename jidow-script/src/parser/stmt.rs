@@ -32,7 +32,7 @@ grammar! {set_to: Located<Stmt> =>
 }
 
 grammar! {for_loop: Located<Stmt> =>
-    let [@ForEach & ident <<@In & expr & (@Do>> next_ln>> stmt)] in [loc item iter body]
+    let [@For & ident <<@In & expr & (@Do>> next_ln>> stmt)] in [loc item iter body]
     return {
         loc.here(Stmt::ForLoop { item, array: Box::new(iter), body: Box::new(body) })
     }

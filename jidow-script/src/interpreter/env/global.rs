@@ -1,9 +1,9 @@
-use super::builtin::*;
+use super::{input::*, utils::*};
 use crate::interpreter::expr::{
     Object,
     Value::{self, KeyCode as Key},
 };
-use jidow_core::KeyCode::*;
+use jidow_core::{self as core, KeyCode::*};
 use once_cell::sync::Lazy;
 use std::collections::HashMap;
 
@@ -120,6 +120,7 @@ pub static GLOBAL: Lazy<HashMap<&'static str, Value>> = Lazy::new(|| {
         ("mrelease", Value::Func(&mrelease)),
         ("wheel_down", Value::Func(&wheel_down)),
         ("wheel_up", Value::Func(&wheel_up)),
+        ("range", Value::Func(&range),)
     ])
 });
 
@@ -127,7 +128,13 @@ struct Cursor;
 impl Object for Cursor {
     fn access(&self, member: &str) -> Option<Value> {
         match member {
-            "position" => Some(Value::Func(&cursor_pos)),
+            "position" => {
+                let pos = core::cursor_pos();
+                Some(Value::Array(vec![
+                    Value::Integer(pos.x() as i32),
+                    Value::Integer(pos.y() as i32),
+                ]))
+            }
             "set_position" => Some(Value::Func(&set_cursor_pos)),
             "move" => Some(Value::Func(&move_cursor)),
             _ => None,
@@ -139,8 +146,8 @@ struct Screen;
 impl Object for Screen {
     fn access(&self, member: &str) -> Option<Value> {
         match member {
-            "width" => Some(Value::Func(&screen_width)),
-            "height" => Some(Value::Func(&screen_height)),
+            "width" => Some(Value::Integer(core::screen_width() as i32)),
+            "height" => Some(Value::Integer(core::screen_height() as i32)),
             "color" => Some(Value::Func(&get_color)),
             "find_color" => Some(Value::Func(&find_color)),
             "find_image" => Some(Value::Func(&find_image)),

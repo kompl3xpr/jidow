@@ -10,10 +10,11 @@ use parser::ast;
 use parser::{error::ParseError, Context, Parse};
 use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
 
-pub use error::ScriptError;
 pub(crate) use locate::Located;
 pub(crate) use parser::StatmentParser;
 pub(crate) use tokenizer::{tokens, Tokenizer};
+
+pub use error::ScriptError;
 
 static OUTPUT_SENDER: OnceCell<SyncSender<String>> = OnceCell::new();
 

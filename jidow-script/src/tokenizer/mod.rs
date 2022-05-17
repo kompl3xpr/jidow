@@ -1,6 +1,6 @@
 pub mod error;
 pub mod tokens;
-pub use error::LexcialError;
+pub use error::TokenError;
 
 const INDENT: i32 = 4;
 
@@ -40,7 +40,7 @@ impl<'a> Tokenizer<'a> {
         }
     }
 
-    pub fn try_tokenize(&mut self) -> Result<Vec<Located<Token>>, LexcialError> {
+    pub fn try_tokenize(&mut self) -> Result<Vec<Located<Token>>, TokenError> {
         let mut tokens = vec![Located::<Token>::new(Token::ScopeBegin, 0, 0)];
         let mut last_indent: Option<Located<Token>> = None;
         let mut indent_stack: Vec<i32> = vec![0];
@@ -83,24 +83,24 @@ impl<'a> Tokenizer<'a> {
             }
             tokens.push(token)
         }
-        let last = tokens.last().unwrap().clone();
-        if !matches!(last.as_inner(), Token::NextLn) {
-            tokens.push(last.as_ref().map(|_| Token::NextLn));
-        }
-        while let Some(_) = indent_stack.pop() {
-            tokens.push(last.as_ref().map(|_| Token::ScopeEnd));
+        if let Some(last) = tokens.last().cloned() {
+            if !matches!(last.as_inner(), Token::NextLn) {
+                tokens.push(last.as_ref().map(|_| Token::NextLn));
+            }
+            while let Some(_) = indent_stack.pop() {
+                tokens.push(last.as_ref().map(|_| Token::ScopeEnd));
+            }
         }
         Ok(tokens)
     }
 
-    pub(super) fn next_token(&mut self) -> Option<Result<Located<Token>, LexcialError>> {
+    pub(super) fn next_token(&mut self) -> Option<Result<Located<Token>, TokenError>> {
         let result = match self.next_char()? {
             '0' => self.numeric_state(numeric::State::Zero),
             c if c.is_digit(10) => self.numeric_state(numeric::State::Dec),
 
             '~' => self.comment_state(),
             '#' => self.hexcolor_state(),
-            '$' => self.duration_state(),
             '\"' => self.string_state(),
 
             c if c.is_ascii_punctuation() && c != '_' => self.punct_state(c),

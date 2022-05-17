@@ -1,4 +1,4 @@
-use super::{tokens::Token, ErrorInfo::*, LexcialError, Tokenizer};
+use super::{tokens::Token, ErrorInfo::*, TokenError, Tokenizer};
 use crate::{locate::Located, tokenizer::error::ErrorInfo};
 
 pub(super) enum State {
@@ -10,7 +10,7 @@ pub(super) enum State {
 }
 
 impl<'src> Tokenizer<'src> {
-    pub(super) fn numeric_state(&mut self, init: State) -> Result<Located<Token>, LexcialError> {
+    pub(super) fn numeric_state(&mut self, init: State) -> Result<Located<Token>, TokenError> {
         let mut state = init;
         while let Some(c) = self.peek_char() {
             let mut error = |c| Err(self.fail(UnexpectedCharInNumericState(c)));
@@ -43,6 +43,10 @@ impl<'src> Tokenizer<'src> {
                     State::Bin => return error(c),
                     dec_hex_float => dec_hex_float,
                 },
+                'h' | 'm' | 's' => match state {
+                    State::Zero | State::Dec => return self.duration_state(),
+                    _ => return error(c),
+                }
                 c if c.is_ascii_hexdigit() => match state {
                     State::Hex => State::Hex,
                     _ => return error(c),

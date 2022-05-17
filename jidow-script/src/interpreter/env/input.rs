@@ -1,5 +1,4 @@
 use crate::interpreter::expr::{Func, Value};
-use crate::OUTPUT_SENDER;
 use jidow_core as core;
 
 impl<F: Fn(Vec<Value>) -> Value + Sync + Send> Func for F {
@@ -43,13 +42,6 @@ pub fn move_cursor(args: Vec<Value>) -> Value {
     Value::Null
 }
 
-pub fn cursor_pos(_: Vec<Value>) -> Value {
-    let pos = core::cursor_pos();
-    Value::Array(vec![
-        Value::Integer(pos.x() as i32),
-        Value::Integer(pos.y() as i32),
-    ])
-}
 
 pub fn set_cursor_pos(args: Vec<Value>) -> Value {
     if let Some(Value::Array(pos)) = args.get(0) {
@@ -94,14 +86,6 @@ pub fn find_color(_: Vec<Value>) -> Value {
 
 pub fn find_image(_: Vec<Value>) -> Value {
     todo!()
-}
-
-pub fn screen_height(_: Vec<Value>) -> Value {
-    Value::Integer(core::screen_height() as i32)
-}
-
-pub fn screen_width(_: Vec<Value>) -> Value {
-    Value::Integer(core::screen_width() as i32)
 }
 
 fn mouse_action(args: Vec<Value>, action: fn() -> bool) -> Value {
@@ -150,47 +134,3 @@ pub fn sleep(args: Vec<Value>) -> Value {
     Value::Null
 }
 
-use std::fmt::Write;
-
-fn print_val(buf: &mut String, val: Value) -> Result<(), std::fmt::Error> {
-    match val {
-        Value::Null => write!(buf, "null"),
-        Value::Array(vals) => {
-            write!(buf, "[ ")?;
-            for v in vals {
-                print_val(buf, v)?;
-                write!(buf, " ")?;
-            }
-            write!(buf, "]")
-        }
-        Value::Color(color) => write!(buf, "{:?}", color),
-        Value::Duration(dur) => write!(buf, "{:?}", dur),
-        Value::Boolean(b) => write!(buf, "{}", b),
-        Value::Integer(i) => write!(buf, "{}", i),
-        Value::Float(f) => write!(buf, "{}", f),
-        Value::Str(s) => write!(buf, "{}", s),
-        Value::KeyCode(k) => write!(buf, "{:?}", k),
-        Value::Func(_) => write!(buf, "<Function>"),
-        Value::Object(_) => write!(buf, "<Object>"),
-    }
-}
-
-fn _print(args: Vec<Value>) -> Result<String, std::fmt::Error> {
-    let mut buf = String::new();
-    for val in args {
-        print_val(&mut buf, val)?;
-        write!(buf, " ")?;
-    }
-    write!(buf, "\n")?;
-    Ok(buf)
-}
-
-pub fn print(args: Vec<Value>) -> Value {
-    if let Some(sender) = OUTPUT_SENDER.get() {
-        if let Ok(output) = _print(args) {
-            println!("SENDING OUTPUT: {:?}", output);
-            sender.send(output).ok();
-        }
-    }
-    Value::Null
-}

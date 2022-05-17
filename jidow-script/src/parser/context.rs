@@ -9,7 +9,7 @@ impl Context {
         Self { error: None }
     }
 
-    pub(super) fn update_error<T>(&mut self, new_error: ParseError) -> Option<T> {
+    pub(super) fn update_error(&mut self, new_error: ParseError) {
         match &self.error {
             Some(old_error) => match (old_error, &new_error) {
                 (UnexpectedToken(t1), UnexpectedToken(t2)) => {
@@ -24,7 +24,6 @@ impl Context {
             },
             None => self.error = Some(new_error),
         }
-        None
     }
 
     pub fn error(self) -> Option<ParseError> {

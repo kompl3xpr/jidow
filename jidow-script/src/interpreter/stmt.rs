@@ -61,8 +61,16 @@ impl<'a> Interpreter<'a> {
             }
 
             Stmt::ForLoop { item, array, body } => {
-                let values = match self.eval(array)? {
-                    Value::Array(x) => x,
+                let values: Box<dyn Iterator<Item = Value>> = match self.eval(array)? {
+                    Value::Array(x) => Box::new(x.into_iter()),
+                    Value::Range(begin, end, step) => {
+                        let iter = (begin..end).map(|x| Value::Integer(x));
+                        match step {
+                            Some(s) if s > 0 => Box::new(iter.step_by(s as usize)),
+                            Some(neg) => Box::new(iter.rev().step_by(-neg as usize)),
+                            None => Box::new(iter),
+                        }
+                    },
                     other => return Err(array.here(TypeError("Array", other.type_name())))?,
                 };
                 for val in values {

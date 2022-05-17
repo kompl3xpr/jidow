@@ -5,7 +5,7 @@ use super::{
         Keyword::*,
         Token::{self, *},
     },
-    LexcialError, Tokenizer,
+    TokenError, Tokenizer,
 };
 
 #[rustfmt::skip]
@@ -19,7 +19,7 @@ pub(super) enum State {
     DO,
     EL, ELS, ELSE,
     FA, FAL, FALS, FALSE,
-    FO, FOR, FOR_, FOR_E, FOR_EA, FOR_EAC, FOR_EACH,
+    FO, FOR,
     IF,
     IN,
     LE, LET,
@@ -33,7 +33,7 @@ pub(super) enum State {
 
 impl<'src> Tokenizer<'src> {
     #[rustfmt::skip]
-    pub(super) fn keyword_or_ident_state(&mut self, init: char) -> Result<Located<Token>, LexcialError> {
+    pub(super) fn keyword_or_ident_state(&mut self, init: char) -> Result<Located<Token>, TokenError> {
         let mut state = match init {
             'a' => State::A,
             'b' => State::B,
@@ -101,12 +101,7 @@ impl<'src> Tokenizer<'src> {
                 State::FALSE => return self.ident_state(),
 
                 State::FO => match chr { 'r' => State::FOR, _ => return self.ident_state() }
-                State::FOR => match chr { '_' => State::FOR_, _ => return self.ident_state() }
-                State::FOR_ => match chr { 'e' => State::FOR_E, _ => return self.ident_state() }
-                State::FOR_E => match chr { 'a' => State::FOR_EA, _ => return self.ident_state() }
-                State::FOR_EA => match chr { 'c' => State::FOR_EAC, _ => return self.ident_state() }
-                State::FOR_EAC => match chr { 'h' => State::FOR_EACH, _ => return self.ident_state() }
-                State::FOR_EACH => return self.ident_state(),
+                State::FOR => return self.ident_state(),
 
                 State::IF => return self.ident_state(),
 
@@ -144,7 +139,7 @@ impl<'src> Tokenizer<'src> {
             State::DO => Ok(self.success(Keyword(Do))),
             State::ELSE => Ok(self.success(Keyword(Else))),
             State::FALSE => Ok(self.success(Keyword(False))),
-            State::FOR_EACH => Ok(self.success(Keyword(ForEach))),
+            State::FOR => Ok(self.success(Keyword(For))),
             State::IF => Ok(self.success(Keyword(If))),
             State::IN => Ok(self.success(Keyword(In))),
             State::LET => Ok(self.success(Keyword(Let))),
@@ -158,7 +153,7 @@ impl<'src> Tokenizer<'src> {
         }
     }
 
-    pub(super) fn ident_state(&mut self) -> Result<Located<Token>, LexcialError> {
+    pub(super) fn ident_state(&mut self) -> Result<Located<Token>, TokenError> {
         while let Some(chr) = self.peek_char() {
             if chr.is_whitespace() || (chr.is_ascii_punctuation() && chr != '_') {
                 break;

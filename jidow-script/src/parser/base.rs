@@ -9,13 +9,15 @@ impl<F: Fn(&Token) -> bool> Parse for Is<F> {
         tokens: Tokens<'a>,
         ctx: &mut Context,
     ) -> MaybeParsed<'a, Self::Output> {
-        match tokens.get(0) {
-            Some(token) if self.0(token.as_inner()) => {
-                Some((token.as_ref().map(|_| ()), &tokens[1..]))
+        if let Some(token) = tokens.get(0) {
+            if self.0(token.as_inner()) {
+                return Some((token.as_ref().map(|_| ()), &tokens[1..]));
             }
-            Some(token) => ctx.update_error(ParseError::UnexpectedToken(token.clone())),
-            None => ctx.update_error(ParseError::EndWhileParsing),
+            ctx.update_error(ParseError::UnexpectedToken(token.clone()));
+            return None;
         }
+        ctx.update_error(ParseError::EndWhileParsing);
+        None
     }
 }
 
@@ -27,13 +29,15 @@ impl<O, F: Fn(&Token) -> Option<O>> Parse for Try<O, F> {
         tokens: Tokens<'a>,
         ctx: &mut Context,
     ) -> MaybeParsed<'a, Self::Output> {
-        match tokens.get(0) {
-            Some(token) => match self.0(token.as_inner()) {
-                Some(res) => Some((token.as_ref().here(res), &tokens[1..])),
-                None => ctx.update_error(ParseError::UnexpectedToken(token.clone())),
-            },
-            None => ctx.update_error(ParseError::EndWhileParsing),
+        if let Some(token) = tokens.get(0) {
+            if let Some(res) = self.0(token.as_inner()) {
+                return Some((token.as_ref().here(res), &tokens[1..]));
+            }
+            ctx.update_error(ParseError::UnexpectedToken(token.clone()));
+            return None;
         }
+        ctx.update_error(ParseError::EndWhileParsing);
+        None
     }
 }
 

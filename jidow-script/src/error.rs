@@ -2,11 +2,11 @@ use std::fmt::{Debug, Display};
 
 use crate::interpreter::error::RuntimeError;
 use crate::parser::error::ParseError;
-use crate::tokenizer::LexcialError;
+use crate::tokenizer::TokenError;
 
 #[derive(Clone)]
 pub enum ScriptError {
-    LexicalError(LexcialError),
+    TokenError(TokenError),
     ParseError(ParseError),
     RuntimeError(RuntimeError),
 }
@@ -19,9 +19,9 @@ impl Display for ScriptError {
 
 impl std::error::Error for ScriptError {}
 
-impl From<LexcialError> for ScriptError {
-    fn from(e: LexcialError) -> Self {
-        Self::LexicalError(e)
+impl From<TokenError> for ScriptError {
+    fn from(e: TokenError) -> Self {
+        Self::TokenError(e)
     }
 }
 impl From<ParseError> for ScriptError {
@@ -38,9 +38,9 @@ impl From<RuntimeError> for ScriptError {
 impl Debug for ScriptError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::LexicalError(e) => write!(f, "{:?}", e),
-            Self::ParseError(e) => write!(f, "{:?}", e),
-            Self::RuntimeError(e) => write!(f, "{:?}", e),
+            Self::TokenError(arg0) => f.debug_tuple("TokenError").field(arg0).finish(),
+            Self::ParseError(arg0) => f.debug_tuple("ParseError").field(arg0).finish(),
+            Self::RuntimeError(arg0) => f.debug_tuple("RuntimeError").field(arg0).finish(),
         }
     }
 }

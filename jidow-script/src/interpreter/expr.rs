@@ -9,6 +9,7 @@ use std::time::Duration;
 #[derive(Clone)]
 pub enum Value {
     Null,
+    Range(i32, i32, Option<i32>),
     Array(Vec<Value>),
     Color(Color),
     Duration(Duration),
@@ -35,6 +36,7 @@ impl Value {
             Value::KeyCode(_) => "Key Code",
             Value::Func(_) => "Function",
             Value::Object(_) => "Object",
+            Value::Range(_, _, _) => "Range",
         }
     }
 }

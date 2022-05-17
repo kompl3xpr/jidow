@@ -1,4 +1,4 @@
-use super::{LexcialError, Tokenizer};
+use super::{TokenError, Tokenizer};
 use crate::{
     locate::Located,
     tokenizer::{
@@ -9,7 +9,6 @@ use crate::{
 use std::time::Duration;
 
 enum State {
-    Begin,
     N,
 
     SecNM,
@@ -27,9 +26,8 @@ enum State {
 use State::*;
 
 impl<'src> Tokenizer<'src> {
-    pub(super) fn duration_state(&mut self) -> Result<Located<Token>, LexcialError> {
-        self.ignore_last();
-        let mut state = State::Begin;
+    pub(super) fn duration_state(&mut self) -> Result<Located<Token>, TokenError> {
+        let mut state = State::N;
         let [mut hour, mut min, mut sec, mut ms] = [0, 0, 0, 0];
 
         fn parse(s: Vec<char>, end: &str) -> Result<u64, ErrorInfo> {
@@ -48,7 +46,7 @@ impl<'src> Tokenizer<'src> {
             state = match chr {
                 '0'..='9' => match state {
                     SecNM | MinNM | NMilis => return error(chr),
-                    Begin | N => N,
+                    N => N,
                     NHour | NMin | NSec => {
                         let (var, next, end) = match state {
                             NHour => (&mut hour, HourN, "h"),

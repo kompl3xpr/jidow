@@ -6,11 +6,11 @@ use super::{
         Token::{self, *},
     },
     ErrorInfo::*,
-    LexcialError, Tokenizer,
+    TokenError, Tokenizer,
 };
 
 impl<'src> Tokenizer<'src> {
-    pub(super) fn punct_state(&mut self, init: char) -> Result<Located<Token>, LexcialError> {
+    pub(super) fn punct_state(&mut self, init: char) -> Result<Located<Token>, TokenError> {
         let mut state = String::from(init);
         while let Some(chr) = self.peek_char() {
             match chr {

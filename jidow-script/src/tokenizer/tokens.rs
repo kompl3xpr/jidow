@@ -28,7 +28,7 @@ pub enum Keyword {
     Do,
     Else,
     False,
-    ForEach,
+    For,
     If,
     In,
     Let,

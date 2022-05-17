@@ -1,7 +1,7 @@
 use crate::locate::Located;
-use std::fmt::Display;
+use std::fmt::{Debug, Display};
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct RuntimeError(Located<ErrorInfo>);
 
 #[derive(Debug, Clone)]
@@ -13,6 +13,12 @@ pub enum ErrorInfo {
     WriteGlobalVar(String),
     ShadowGlobalVar(String),
     IndexOutOfBounds(i32),
+}
+
+impl Debug for RuntimeError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
 }
 
 impl Display for RuntimeError {
