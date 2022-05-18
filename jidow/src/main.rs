@@ -11,6 +11,9 @@ use std::sync::{
     Arc, Mutex,
 };
 
+mod ui;
+mod script_mng;
+
 const EXAMPLE: &str = r#"~ Thanks for using Jidow!
 ~ Here are some example codes!
 
@@ -54,93 +57,9 @@ impl Jidow {
 }
 
 impl App for Jidow {
-    fn update(&mut self, ctx: &eframe::egui::Context, _frame: &mut eframe::Frame) {
-        let left = SidePanel::left("left")
-            .resizable(false)
-            .default_width(150.0);
-        left.show(ctx, |ui| {
-            egui::global_dark_light_mode_buttons(ui);
-            ui.separator();
-            ui.label("Scripts:");
-            ui.menu_button(self.selected.clone(), |ui| {
-                if ui.selectable_label(self.selected == "Example", "Example").clicked() {
-                    self.selected = String::from("Example");
-                }
-                if ui.selectable_label(self.selected == "Others", "Others").clicked() {
-                    self.selected = String::from("Others");
-                }
-            });
-        });
-
-        let center = egui::CentralPanel::default();
-        center.show(ctx, |ui| {
-            ScrollArea::both()
-                .max_height(300.0)
-                .max_width(500.0)
-                .show(ui, |ui| {
-                    ui.add(
-                        TextEdit::multiline(&mut self.script)
-                            .desired_rows(20)
-                            .desired_width(f32::INFINITY)
-                            .code_editor(),
-                    );
-                });
-            ui.add_space(10.0);
-            ScrollArea::neither()
-                .id_source("buttons")
-                .max_width(500.0)
-                .show(ui, |ui| {
-                    ui.columns(3, |columns| {
-                        if !self.is_running.load(Ordering::Acquire) {
-                            if columns[0].button("Run").clicked() {
-                                self.message.lock().unwrap().clear();
-                                self.is_running.store(true, Ordering::Relaxed);
-                                let message = self.message.clone();
-                                let is_running = self.is_running.clone();
-                                let script = self.script.clone();
-                                std::thread::spawn(move || {
-                                    match jidow_script::parse(&script) {
-                                        Err(err) => *message.lock().unwrap() = format!("{}", err),
-                                        Ok(ast) => match jidow_script::run(&ast) {
-                                            Err(err) => {
-                                                *message.lock().unwrap() = format!("{}", err)
-                                            }
-                                            Ok(()) => message.lock().unwrap().clear(),
-                                        },
-                                    }
-                                    is_running.store(false, Ordering::Release);
-                                });
-                            }
-                        }
-                        if columns[1].button("Clear Output").clicked() {
-                            self.output.lock().unwrap().clear();
-                        }
-                        columns[2].menu_button("Settings", |ui| {
-                            ui.checkbox(&mut self.repeated, "Repeated");
-                            if !self.repeated {
-                                ui.add(Slider::new(&mut self.times, 0..=100).suffix(" times"));
-                            }
-                        });
-                    });
-                });
-
-            ui.add_space(10.0);
-            ScrollArea::both()
-                .id_source("output")
-                .max_height(100.0)
-                .max_width(500.0)
-                .show(ui, |ui| {
-                    ui.add(
-                        TextEdit::multiline(&mut *self.output.lock().unwrap())
-                            .desired_rows(5)
-                            .desired_width(f32::INFINITY)
-                            .code_editor()
-                            .interactive(false),
-                    );
-                });
-            ui.add_space(10.0);
-            ui.label(WidgetText::from(&*self.message.lock().unwrap()).color(Color32::RED));
-        });
+    fn update(&mut self, ctx: &eframe::egui::Context, frame: &mut eframe::Frame) {
+        self.update_left(ctx, frame);
+        self.update_editor(ctx, frame);
     }
 }
 
