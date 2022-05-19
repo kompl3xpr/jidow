@@ -1,3 +1,5 @@
+#![allow(unused)]
+
 use crate::locate::Located;
 
 use super::{
@@ -11,12 +13,13 @@ use super::{
 #[rustfmt::skip]
 #[allow(non_camel_case_types)]
 pub(super) enum State {
-    A, B, C, D, E, F, I, L, N, O, S, T, W,
+    A, B, C, D, E, F, I, L, N, O, R, S, T, W,
     AN, AND,
     BE,
     BR, BRE, BREA, BREAK,
     CO, CON, CONT, CONTI, CONTIN, CONTINU, CONTINUE,
     DO,
+    DE, DEF, DEFI, DEFIN, DEFINE,
     EL, ELS, ELSE,
     FA, FAL, FALS, FALSE,
     FO, FOR,
@@ -25,29 +28,41 @@ pub(super) enum State {
     LE, LET,
     NO, NOT,
     OR,
+    RE, RET, RETU, RETUR, RETURN,
     SE, SET,
     TO,
     TR, TRU, TRUE,
     WH, WHI, WHIL, WHILE,
+}
+use State::*;
+
+macro_rules! next_state {
+    ([$self: ident $state: ident $chr: ident] $($s: ident => $(!)? $($c: literal $next: ident)|*$(,)?)+) => {
+        $state = match $state {
+            $($s => match $chr { $($c => $next,)* _ => return $self.ident_state() })+
+            _ => unreachable!(),
+        };
+    };
 }
 
 impl<'src> Tokenizer<'src> {
     #[rustfmt::skip]
     pub(super) fn keyword_or_ident_state(&mut self, init: char) -> Result<Located<Token>, TokenError> {
         let mut state = match init {
-            'a' => State::A,
-            'b' => State::B,
-            'c' => State::C,
-            'd' => State::D,
-            'e' => State::E,
-            'f' => State::F,
-            'i' => State::I,
-            'l' => State::L,
-            'n' => State::N,
-            'o' => State::O,
-            's' => State::S,
-            't' => State::T,
-            'w' => State::W,
+            'a' => A,
+            'b' => B,
+            'c' => C,
+            'd' => D,
+            'e' => E,
+            'f' => F,
+            'i' => I,
+            'l' => L,
+            'n' => N,
+            'o' => O,
+            'r' => R,
+            's' => S,
+            't' => T,
+            'w' => W,
             _ => return self.ident_state(),
         };
 
@@ -55,100 +70,67 @@ impl<'src> Tokenizer<'src> {
             if chr.is_whitespace() || (chr.is_ascii_punctuation() && chr != '_') {
                 break;
             }
+            next_state!{[self state chr]
+                A => 'n' AN,           B => 'e' BE | 'r' BR,  
+                C => 'o' CO,           D => 'o' DO | 'e' DE,  
+                E => 'l' EL,           F => 'o' FO | 'a' FA,  
+                I => 'n' IN | 'f' IF,  L => 'e' LE,  
+                N => 'o' NO,           O => 'r' OR,  
+                R => 'e' RE,           S => 'e' SE,  
+                T => 'o' TO | 'r' TR,  W => 'h' WH,  
 
-            state = match state {
-                State::A => match chr { 'n' => State::AN, _ => return self.ident_state() }
-                State::B => match chr { 'e' => State::BE, 'r' => State::BR, _ => return self.ident_state() }
-                State::C => match chr { 'o' => State::CO, _ => return self.ident_state() }
-                State::D => match chr { 'o' => State::DO, _ => return self.ident_state() }
-                State::E => match chr { 'l' => State::EL, _ => return self.ident_state() }
-                State::F => match chr { 'o' => State::FO, 'a' => State::FA, _ => return self.ident_state() }
-                State::I => match chr { 'n' => State::IN, 'f' => State::IF, _ => return self.ident_state() }
-                State::L => match chr { 'e' => State::LE, _ => return self.ident_state() }
-                State::N => match chr { 'o' => State::NO, _ => return self.ident_state() }
-                State::O => match chr { 'r' => State::OR, _ => return self.ident_state() }
-                State::S => match chr { 'e' => State::SE, _ => return self.ident_state() }
-                State::T => match chr { 'o' => State::TO, 'r' => State::TR, _ => return self.ident_state() }
-                State::W => match chr { 'h' => State::WH, _ => return self.ident_state() }
+                AN => 'd' AND,   AND => !
+                BE => !
+                BR => 'e' BRE, BRE => 'a' BREA, BREA => 'k' BREAK, BREAK => !
 
-                State::AN => match chr { 'd' => State::AND, _ => return self.ident_state() }
-                State::AND => return self.ident_state(),
+                CO => 'n' CON, CON => 't' CONT, CONT => 'i' CONTI, CONTI => 'n' CONTIN,  
+                CONTIN => 'u' CONTINU, CONTINU => 'e' CONTINUE, CONTINUE => !
 
-                State::BE => return self.ident_state(),
+                DE  => 'f' DEF, DEF  => 'i' DEFI, DEFI  => 'n' DEFIN,  
+                DEFIN  => 'e' DEFINE, DEFINE  => !
 
-                State::BR => match chr { 'e' => State::BRE, _ => return self.ident_state() }
-                State::BRE => match chr { 'a' => State::BREA, _ => return self.ident_state() }
-                State::BREA => match chr { 'k' => State::BREAK, _ => return self.ident_state() }
-                State::BREAK => return self.ident_state(),
+                DO => !
+                EL => 's' ELS, ELS => 'e' ELSE, ELSE => !
+                FA => 'l' FAL, FAL => 's' FALS, FALS => 'e' FALSE, FALSE => !
+                FO => 'r' FOR, FOR => !
+                IF => !
+                IN => !
+                LE => 't' LET, LET => !
+                NO => 't' NOT, NOT => !
+                OR => !
 
-                State::CO => match chr { 'n' => State::CON, _ => return self.ident_state() }
-                State::CON => match chr { 't' => State::CONT, _ => return self.ident_state() }
-                State::CONT => match chr { 'i' => State::CONTI, _ => return self.ident_state() }
-                State::CONTI => match chr { 'n' => State::CONTIN, _ => return self.ident_state() }
-                State::CONTIN => match chr { 'u' => State::CONTINU, _ => return self.ident_state() }
-                State::CONTINU => match chr { 'e' => State::CONTINUE, _ => return self.ident_state() }
-                State::CONTINUE => return self.ident_state(),
+                RE => 't' RET, RET => 'u' RETU, RETU => 'r' RETUR,  
+                RETUR => 'n' RETURN, RETURN => !
 
-                State::DO => return self.ident_state(),
+                SE => 't' SET, SET => !
+                TO => !
+                TR => 'u' TRU, TRU => 'e' TRUE, TRUE => !
 
-                State::EL => match chr { 's' => State::ELS, _ => return self.ident_state() }
-                State::ELS => match chr { 'e' => State::ELSE, _ => return self.ident_state() }
-                State::ELSE => return self.ident_state(),
-
-                State::FA => match chr { 'l' => State::FAL, _ => return self.ident_state() }
-                State::FAL => match chr { 's' => State::FALS, _ => return self.ident_state() }
-                State::FALS => match chr { 'e' => State::FALSE, _ => return self.ident_state() }
-                State::FALSE => return self.ident_state(),
-
-                State::FO => match chr { 'r' => State::FOR, _ => return self.ident_state() }
-                State::FOR => return self.ident_state(),
-
-                State::IF => return self.ident_state(),
-
-                State::IN => return self.ident_state(),
-
-                State::LE => match chr { 't' => State::LET, _ => return self.ident_state() }
-                State::LET => return self.ident_state(),
-
-                State::NO => match chr { 't' => State::NOT, _ => return self.ident_state() }
-                State::NOT => return self.ident_state(),
-
-                State::OR => return self.ident_state(),
-
-                State::SE => match chr { 't' => State::SET, _ => return self.ident_state() }
-                State::SET => return self.ident_state(),
-
-                State::TO => return self.ident_state(),
-
-                State::TR => match chr { 'u' => State::TRU, _ => return self.ident_state() }
-                State::TRU => match chr { 'e' => State::TRUE, _ => return self.ident_state() }
-                State::TRUE => return self.ident_state(),
-
-                State::WH => match chr { 'i' => State::WHI, _ => return self.ident_state() }
-                State::WHI => match chr { 'l' => State::WHIL, _ => return self.ident_state() }
-                State::WHIL => match chr { 'e' => State::WHILE, _ => return self.ident_state() }
-                State::WHILE => return self.ident_state(),
+                WH => 'i' WHI, WHI => 'l' WHIL, WHIL => 'e' WHILE, WHILE => !
             };
             self.next_char();
         }
+
         match state {
-            State::AND => Ok(self.success(Keyword(And))),
-            State::BE => Ok(self.success(Keyword(Be))),
-            State::BREAK => Ok(self.success(Keyword(Break))),
-            State::CONTINUE => Ok(self.success(Keyword(Continue))),
-            State::DO => Ok(self.success(Keyword(Do))),
-            State::ELSE => Ok(self.success(Keyword(Else))),
-            State::FALSE => Ok(self.success(Keyword(False))),
-            State::FOR => Ok(self.success(Keyword(For))),
-            State::IF => Ok(self.success(Keyword(If))),
-            State::IN => Ok(self.success(Keyword(In))),
-            State::LET => Ok(self.success(Keyword(Let))),
-            State::NOT => Ok(self.success(Keyword(Not))),
-            State::OR => Ok(self.success(Keyword(Or))),
-            State::SET => Ok(self.success(Keyword(Set))),
-            State::TO => Ok(self.success(Keyword(To))),
-            State::TRUE => Ok(self.success(Keyword(True))),
-            State::WHILE => Ok(self.success(Keyword(While))),
+            AND => Ok(self.success(Keyword(And))),
+            BE => Ok(self.success(Keyword(Be))),
+            BREAK => Ok(self.success(Keyword(Break))),
+            CONTINUE => Ok(self.success(Keyword(Continue))),
+            DEFINE => Ok(self.success(Keyword(Define))),
+            DO => Ok(self.success(Keyword(Do))),
+            ELSE => Ok(self.success(Keyword(Else))),
+            FALSE => Ok(self.success(Keyword(False))),
+            FOR => Ok(self.success(Keyword(For))),
+            IF => Ok(self.success(Keyword(If))),
+            IN => Ok(self.success(Keyword(In))),
+            LET => Ok(self.success(Keyword(Let))),
+            NOT => Ok(self.success(Keyword(Not))),
+            OR => Ok(self.success(Keyword(Or))),
+            RETURN => Ok(self.success(Keyword(Return))),
+            SET => Ok(self.success(Keyword(Set))),
+            TO => Ok(self.success(Keyword(To))),
+            TRUE => Ok(self.success(Keyword(True))),
+            WHILE => Ok(self.success(Keyword(While))),
             _ => self.success_then(|s| Ok(Ident(s))),
         }
     }
