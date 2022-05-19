@@ -34,14 +34,14 @@ pub(super) enum State {
     TR, TRU, TRUE,
     WH, WHI, WHIL, WHILE,
 }
+
 use State::*;
 
 macro_rules! next_state {
-    ([$self: ident $state: ident $chr: ident] $($s: ident => $(!)? $($c: literal $next: ident)|*$(,)?)+) => {
-        $state = match $state {
+    ([$self: ident $state: ident $chr: ident] $($s: ident => $(!)? $($c: literal $next: ident)|*,)+) => {
+        match $state {
             $($s => match $chr { $($c => $next,)* _ => return $self.ident_state() })+
-            _ => unreachable!(),
-        };
+        }
     };
 }
 
@@ -70,43 +70,34 @@ impl<'src> Tokenizer<'src> {
             if chr.is_whitespace() || (chr.is_ascii_punctuation() && chr != '_') {
                 break;
             }
-            next_state!{[self state chr]
-                A => 'n' AN,           B => 'e' BE | 'r' BR,  
-                C => 'o' CO,           D => 'o' DO | 'e' DE,  
-                E => 'l' EL,           F => 'o' FO | 'a' FA,  
-                I => 'n' IN | 'f' IF,  L => 'e' LE,  
-                N => 'o' NO,           O => 'r' OR,  
-                R => 'e' RE,           S => 'e' SE,  
-                T => 'o' TO | 'r' TR,  W => 'h' WH,  
+            state = next_state!{[self state chr]
+                A => 'n' AN,            B => 'e' BE | 'r' BR,  
+                C => 'o' CO,            D => 'o' DO | 'e' DE,  
+                E => 'l' EL,            F => 'o' FO | 'a' FA,  
+                I => 'n' IN | 'f' IF,   L => 'e' LE,  
+                N => 'o' NO,            O => 'r' OR,  
+                R => 'e' RE,            S => 'e' SE,  
+                T => 'o' TO | 'r' TR,   W => 'h' WH,  
 
-                AN => 'd' AND,   AND => !
-                BE => !
-                BR => 'e' BRE, BRE => 'a' BREA, BREA => 'k' BREAK, BREAK => !
-
-                CO => 'n' CON, CON => 't' CONT, CONT => 'i' CONTI, CONTI => 'n' CONTIN,  
-                CONTIN => 'u' CONTINU, CONTINU => 'e' CONTINUE, CONTINUE => !
-
-                DE  => 'f' DEF, DEF  => 'i' DEFI, DEFI  => 'n' DEFIN,  
-                DEFIN  => 'e' DEFINE, DEFINE  => !
-
-                DO => !
-                EL => 's' ELS, ELS => 'e' ELSE, ELSE => !
-                FA => 'l' FAL, FAL => 's' FALS, FALS => 'e' FALSE, FALSE => !
-                FO => 'r' FOR, FOR => !
-                IF => !
-                IN => !
-                LE => 't' LET, LET => !
-                NO => 't' NOT, NOT => !
-                OR => !
-
-                RE => 't' RET, RET => 'u' RETU, RETU => 'r' RETUR,  
-                RETUR => 'n' RETURN, RETURN => !
-
-                SE => 't' SET, SET => !
-                TO => !
-                TR => 'u' TRU, TRU => 'e' TRUE, TRUE => !
-
-                WH => 'i' WHI, WHI => 'l' WHIL, WHIL => 'e' WHILE, WHILE => !
+                AND => !, AN => 'd' AND,
+                BE => !,
+                BREAK => !, BR => 'e' BRE, BRE => 'a' BREA, BREA => 'k' BREAK,
+                CONTINUE => !, CO => 'n' CON, CON => 't' CONT, CONT => 'i' CONTI, CONTI => 'n' CONTIN, CONTIN => 'u' CONTINU, CONTINU => 'e' CONTINUE,
+                DEFINE  => !, DE  => 'f' DEF, DEF  => 'i' DEFI, DEFI  => 'n' DEFIN, DEFIN  => 'e' DEFINE,
+                DO => !,
+                ELSE => !, EL => 's' ELS, ELS => 'e' ELSE,
+                FALSE => !, FA => 'l' FAL, FAL => 's' FALS, FALS => 'e' FALSE,
+                FOR => !, FO => 'r' FOR,
+                IF => !,
+                IN => !,
+                LET => !, LE => 't' LET,
+                NOT => !, NO => 't' NOT,
+                OR => !,
+                RETURN => !, RE => 't' RET, RET => 'u' RETU, RETU => 'r' RETUR, RETUR => 'n' RETURN,
+                SET => !, SE => 't' SET,
+                TO => !,
+                TRUE => !, TR => 'u' TRU, TRU => 'e' TRUE,
+                WHILE => !, WH => 'i' WHI, WHI => 'l' WHIL, WHIL => 'e' WHILE,
             };
             self.next_char();
         }
