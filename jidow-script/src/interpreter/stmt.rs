@@ -8,6 +8,7 @@ use crate::{ast::Stmt, locate::Located};
 
 #[derive(Debug, Clone, Copy)]
 pub(super) enum ControlFlow {
+    Return,
     Break,
     Continue,
 }
@@ -34,8 +35,11 @@ impl<'a> Interpreter<'a> {
                 self.env.insert(var.as_inner(), value);
             }
             Stmt::ExprStmt(expr) => match self.eval(expr)? {
-                Value::Func(f) => {
+                Value::BuiltinFunc(f) => {
                     f.call(vec![]);
+                }
+                Value::Func(f) => {
+                    f.call(vec![])?;
                 }
                 _ => {}
             },
@@ -81,10 +85,16 @@ impl<'a> Interpreter<'a> {
                     scope.env.insert(item.as_inner(), val);
                     scope.exec(body)?;
                     if let Some(control) = scope.control {
-                        scope.control = None;
                         match control {
-                            ControlFlow::Break => break,
-                            ControlFlow::Continue => continue,
+                            ControlFlow::Continue => {
+                                scope.control = None;
+                                continue
+                            }
+                            ControlFlow::Break => {
+                                scope.control = None;
+                                break
+                            }
+                            ControlFlow::Return => break,
                         }
                     }
                 }
@@ -98,16 +108,26 @@ impl<'a> Interpreter<'a> {
                 }
                 self.exec(body)?;
                 if let Some(control) = self.control {
-                    self.control = None;
                     match control {
-                        ControlFlow::Break => break,
-                        ControlFlow::Continue => continue,
+                        ControlFlow::Continue => {
+                            self.control = None;
+                            continue
+                        }
+                        ControlFlow::Break => {
+                            self.control = None;
+                            break
+                        }
+                        ControlFlow::Return => break,
                     }
                 }
             },
 
             Stmt::Break => self.control = Some(ControlFlow::Break),
             Stmt::Continue => self.control = Some(ControlFlow::Continue),
+            Stmt::Return(expr) => {
+                self.control = Some(ControlFlow::Return);
+                self.ret = Some(expr);
+            }
         }
         Ok(())
     }

@@ -1,4 +1,4 @@
-use super::{error::ErrorInfo::*, Interpreter, RuntimeResult};
+use super::{error::ErrorInfo::*, func::Function, Interpreter, RuntimeResult};
 use crate::{
     ast::Expr::{self, Add, And, Div, Eq, Geq, Gt, Leq, Lt, Mul, Or, Pow, Rem, Sub},
     locate::Located,
@@ -7,10 +7,10 @@ use jidow_core::{Color, KeyCode};
 use std::{fmt::Debug, time::Duration};
 
 #[derive(Clone)]
-pub enum Value {
+pub enum Value<'a> {
     Null,
     Range(i32, i32, Option<i32>),
-    Array(Vec<Value>),
+    Array(Vec<Value<'a>>),
     Color(Color),
     Duration(Duration),
     Boolean(bool),
@@ -18,11 +18,12 @@ pub enum Value {
     Float(f64),
     Str(String),
     KeyCode(KeyCode),
-    Func(&'static dyn Func),
+    BuiltinFunc(&'static dyn Func),
     Object(&'static dyn Object),
+    Func(Function<'a>),
 }
 
-impl Value {
+impl<'a> Value<'a> {
     pub fn type_name(&self) -> &'static str {
         match self {
             Value::Null => "Null",
@@ -34,14 +35,15 @@ impl Value {
             Value::Float(_) => "Float",
             Value::Str(_) => "String",
             Value::KeyCode(_) => "Key Code",
-            Value::Func(_) => "Function",
+            Value::BuiltinFunc(_) => "Function",
             Value::Object(_) => "Object",
             Value::Range(_, _, _) => "Range",
+            Value::Func(_) => "Function",
         }
     }
 }
 
-impl Debug for Value {
+impl<'a> Debug for Value<'a> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Value::Null => write!(f, "null"),
@@ -53,6 +55,7 @@ impl Debug for Value {
             Value::Float(n) => write!(f, "{:.4}", n),
             Value::Str(s) => write!(f, "{}", s),
             Value::KeyCode(k) => write!(f, "{:?}", k),
+            Value::BuiltinFunc(_) => write!(f, "<Function>"),
             Value::Func(_) => write!(f, "<Function>"),
             Value::Object(_) => write!(f, "<Object>"),
             Value::Range(_, _, _) => write!(f, "<Range>"),
@@ -61,7 +64,7 @@ impl Debug for Value {
 }
 
 pub trait Func: Send + Sync {
-    fn call(&self, args: Vec<Value>) -> Value;
+    fn call<'a>(&self, args: Vec<Value<'a>>) -> Value<'a>;
 }
 
 pub trait Object: Send + Sync {
@@ -69,7 +72,7 @@ pub trait Object: Send + Sync {
 }
 
 impl<'a> Interpreter<'a> {
-    pub fn eval(&mut self, expr: &Located<Expr>) -> RuntimeResult<Value> {
+    pub fn eval(&mut self, expr: &'a Located<Expr>) -> RuntimeResult<Value<'a>> {
         match expr.as_inner() {
             Expr::HexColor(x) => Ok(Value::Color(Color::rgb_from_u32(*x))),
             Expr::Duration(x) => Ok(Value::Duration(*x)),
@@ -184,10 +187,17 @@ impl<'a> Interpreter<'a> {
                     .map(|a| self.eval(a))
                     .collect::<Result<Vec<_>, _>>()?;
                 match self.eval(func)? {
-                    Value::Func(func) => Ok(func.call(args)),
+                    Value::BuiltinFunc(func) => Ok(func.call(args)),
+                    Value::Func(func) => func.call(args),
                     other => Err(func.here(TypeError("Function", other.type_name())))?,
                 }
             }
+
+            Expr::Func { params, body } => Ok(Value::Func(Function::new(
+                params.into_iter().map(|x| x.as_inner().as_ref()).collect(),
+                body,
+                &self,
+            ))),
         }
     }
 }

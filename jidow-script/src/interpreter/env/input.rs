@@ -2,7 +2,7 @@ use crate::interpreter::expr::{Func, Value};
 use jidow_core as core;
 
 impl<F: Fn(Vec<Value>) -> Value + Sync + Send> Func for F {
-    fn call(&self, args: Vec<Value>) -> Value {
+    fn call<'a>(&self, args: Vec<Value<'a>>) -> Value<'a> {
         self(args)
     }
 }

@@ -7,9 +7,10 @@ pub(super) use global::GLOBAL;
 mod input;
 mod utils;
 
+#[derive(Clone)]
 pub struct Env<'a> {
     frame: Vec<Vec<&'a str>>,
-    table: HashMap<&'a str, LinkedList<Value>>,
+    table: HashMap<&'a str, LinkedList<Value<'a>>>,
 }
 
 impl<'a> Env<'a> {
@@ -31,20 +32,20 @@ impl<'a> Env<'a> {
         });
     }
 
-    pub fn get(&self, symbol: &str) -> Option<&Value> {
+    pub fn get(&self, symbol: &str) -> Option<&Value<'a>> {
         GLOBAL
             .get(symbol)
             .or(self.table.get(symbol).and_then(LinkedList::back))
     }
 
-    pub fn get_mut(&mut self, symbol: &str) -> Result<Option<&mut Value>, ()> {
+    pub fn get_mut(&mut self, symbol: &str) -> Result<Option<&mut Value<'a>>, ()> {
         if GLOBAL.contains_key(symbol) {
             return Err(());
         }
         Ok(self.table.get_mut(symbol).and_then(LinkedList::back_mut))
     }
 
-    pub fn insert(&mut self, symbol: &'a str, val: Value) {
+    pub fn insert(&mut self, symbol: &'a str, val: Value<'a>) {
         self.frame.last_mut().map(|vec| vec.push(symbol));
         match self.table.get_mut(symbol) {
             Some(list) => list.push_back(val),

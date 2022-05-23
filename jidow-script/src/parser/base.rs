@@ -41,8 +41,8 @@ impl<O, F: Fn(&Token) -> Option<O>> Parse for Try<O, F> {
     }
 }
 
-pub struct Return<T>(pub T);
-impl<T: Clone> Parse for Return<T> {
+pub struct Just<T>(pub T);
+impl<T: Clone> Parse for Just<T> {
     type Output = T;
     fn parse<'a>(&mut self, tokens: Tokens<'a>, _: &mut Context) -> MaybeParsed<'a, T> {
         Some((self.0.clone(), tokens))

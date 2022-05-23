@@ -35,7 +35,7 @@ macro_rules! combine {
         combine!([$crate::parser::base::PunctP($x).c()] $($other)*)
     };
     ([] [$x:expr] $($other:tt)*) => {
-        combine!([$crate::parser::base::Return($x).c()] $($other)*)
+        combine!([$crate::parser::base::Just($x).c()] $($other)*)
     };
     ([] $x:ident $($other:tt)*) => {
         combine!([$x.c()] $($other)*)
@@ -48,7 +48,7 @@ macro_rules! combine {
         combine!([$($out)* $crate::parser::base::PunctP($x).c()] $($other)*)
     };
     ([$($out:tt)*] [$x:expr] $($other:tt)*) => {
-        combine!([$($out)* $crate::parser::base::Return($x).c()] $($other)*)
+        combine!([$($out)* $crate::parser::base::Just($x).c()] $($other)*)
     };
     ([$($out:tt)*] $x:ident $($other:tt)*) => {
         combine!([$($out)* $x.c()] $($other)*)

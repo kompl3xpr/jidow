@@ -11,10 +11,17 @@ use crate::{
 };
 
 grammar! {stmt: Located<Stmt> =>
-let [cond|control|let_be|set_to|for_loop|while_loop|block|expr_stmt|none]
+let [cond|control|ret|let_be|set_to|for_loop|while_loop|block|expr_stmt|none]
 in [x] return { x }}
 
 grammar! {none: Located<Stmt> => let [[Stmt::None] & next_ln] in [x loc] return { loc.here(x) }}
+
+grammar! {ret: Located<Stmt> =>
+    let [@Return & expr <<next_ln] in [loc res]
+    return {
+        loc.here(Stmt::Return(Box::new(res)))
+    }
+}
 
 grammar! {control: Located<Stmt> =>
     let [[Stmt::Break] & @Break <<next_ln  |[Stmt::Continue] & @Continue <<next_ln]

@@ -20,6 +20,7 @@ pub enum Stmt {
     LetBe(Located<String>, Box<Located<Expr>>),
     SetTo(Located<String>, Box<Located<Expr>>),
     ExprStmt(Box<Located<Expr>>),
+    Return(Box<Located<Expr>>),
     Break,
     Continue,
     None,
@@ -61,4 +62,8 @@ pub enum Expr {
     Geq(Box<Located<Expr>>, Box<Located<Expr>>),
 
     Call(Box<Located<Expr>>, Vec<Located<Expr>>),
+    Func {
+        params: Vec<Located<String>>,
+        body: Box<Located<Stmt>>,
+    }
 }

@@ -103,25 +103,25 @@ pub static GLOBAL: Lazy<HashMap<&'static str, Value>> = Lazy::new(|| {
         ("SLASH", Key(Slash)),
         ("Cursor", Value::Object(&Cursor)),
         ("Screen", Value::Object(&Screen)),
-        ("sleep", Value::Func(&sleep)),
-        ("print", Value::Func(&print)),
-        ("key_down", Value::Func(&key_down)),
-        ("key_up", Value::Func(&key_up)),
-        ("key_input", Value::Func(&key_input)),
-        ("key_press", Value::Func(&key_press)),
-        ("lclick", Value::Func(&lclick)),
-        ("rclick", Value::Func(&rclick)),
-        ("mclick", Value::Func(&mclick)),
-        ("lpress", Value::Func(&lpress)),
-        ("rpress", Value::Func(&rpress)),
-        ("mpress", Value::Func(&mpress)),
-        ("lrelease", Value::Func(&lrelease)),
-        ("rrelease", Value::Func(&rrelease)),
-        ("mrelease", Value::Func(&mrelease)),
-        ("wheel_down", Value::Func(&wheel_down)),
-        ("wheel_up", Value::Func(&wheel_up)),
-        ("range", Value::Func(&range)),
-        ("fmt", Value::Func(&fmt)),
+        ("sleep", Value::BuiltinFunc(&sleep)),
+        ("print", Value::BuiltinFunc(&print)),
+        ("key_down", Value::BuiltinFunc(&key_down)),
+        ("key_up", Value::BuiltinFunc(&key_up)),
+        ("key_input", Value::BuiltinFunc(&key_input)),
+        ("key_press", Value::BuiltinFunc(&key_press)),
+        ("lclick", Value::BuiltinFunc(&lclick)),
+        ("rclick", Value::BuiltinFunc(&rclick)),
+        ("mclick", Value::BuiltinFunc(&mclick)),
+        ("lpress", Value::BuiltinFunc(&lpress)),
+        ("rpress", Value::BuiltinFunc(&rpress)),
+        ("mpress", Value::BuiltinFunc(&mpress)),
+        ("lrelease", Value::BuiltinFunc(&lrelease)),
+        ("rrelease", Value::BuiltinFunc(&rrelease)),
+        ("mrelease", Value::BuiltinFunc(&mrelease)),
+        ("wheel_down", Value::BuiltinFunc(&wheel_down)),
+        ("wheel_up", Value::BuiltinFunc(&wheel_up)),
+        ("range", Value::BuiltinFunc(&range)),
+        ("fmt", Value::BuiltinFunc(&fmt)),
     ])
 });
 
@@ -136,8 +136,8 @@ impl Object for Cursor {
                     Value::Integer(pos.y() as i32),
                 ]))
             }
-            "set_position" => Some(Value::Func(&set_cursor_pos)),
-            "move" => Some(Value::Func(&move_cursor)),
+            "set_position" => Some(Value::BuiltinFunc(&set_cursor_pos)),
+            "move" => Some(Value::BuiltinFunc(&move_cursor)),
             _ => None,
         }
     }
@@ -149,9 +149,9 @@ impl Object for Screen {
         match member {
             "width" => Some(Value::Integer(core::screen_width() as i32)),
             "height" => Some(Value::Integer(core::screen_height() as i32)),
-            "color" => Some(Value::Func(&get_color)),
-            "find_color" => Some(Value::Func(&find_color)),
-            "find_image" => Some(Value::Func(&find_image)),
+            "color" => Some(Value::BuiltinFunc(&get_color)),
+            "find_color" => Some(Value::BuiltinFunc(&find_color)),
+            "find_image" => Some(Value::BuiltinFunc(&find_image)),
             _ => None,
         }
     }
