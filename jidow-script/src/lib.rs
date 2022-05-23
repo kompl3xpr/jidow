@@ -27,6 +27,7 @@ pub struct SyntaxTree(Located<ast::Stmt>);
 
 pub fn parse(script: &str) -> Result<SyntaxTree, ScriptError> {
     let tokens = Tokenizer::new(script).try_tokenize()?;
+    println!("{:?}", tokens);
     let mut context = Context::new();
     let parsed = StatmentParser.parse(&tokens, &mut context);
     let (ast, rest) = match parsed {

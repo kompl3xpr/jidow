@@ -1,7 +1,7 @@
 use super::expr;
 use crate::{
     locate::Located,
-    parser::{stmt::stmt, ast::{Expr, Stmt}, base::*, macros::*, Parse},
+    parser::{stmt::expr_block, ast::{Expr, Stmt}, base::*, macros::*, Parse},
     tokens::{Keyword::*, Punct::*},
 };
 
@@ -9,7 +9,7 @@ grammar! {true_: Located<Expr> => let [@True] in [x] return { x.here(Expr::True)
 grammar! {false_: Located<Expr> => let [@False] in [x] return { x.here(Expr::False) }}
 
 grammar! {not_var: Located<Expr> =>
-    let [true_ | false_ | duration | hex_color | func
+    let [true_ | false_ | duration | hex_color | func | self_
     | int | float | string | arr | (.LParen>> expr <<.RParen)] in [x]
     return { x }
 }
@@ -42,11 +42,10 @@ grammar! {params: Vec<Located<String>> =>
 }
 
 grammar! {func: Located<Expr> =>
-    let [@Func & params & (.Colon>> (stmt
-        | expr <m> |x| {
-            let loc = x.here(());
-            loc.here(Stmt::Return(Box::new(x)))
-        }))]
+    let [@Func & params & (.Colon>> (expr <m> |x| {
+        let loc = x.here(());
+        loc.here(Stmt::Return(Box::new(x)))
+    } | next_ln>> expr_block))]
     in [loc ps body]
     return {
         ps.reverse();
@@ -56,3 +55,5 @@ grammar! {func: Located<Expr> =>
         })
     }
 }
+
+grammar! {self_: Located<Expr> => let [@Self_] in [x] return { x.here(Expr::FnSelf) }}

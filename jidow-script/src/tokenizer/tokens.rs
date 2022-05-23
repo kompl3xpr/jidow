@@ -36,6 +36,7 @@ pub enum Keyword {
     Not,
     Or,
     Return,
+    Self_,
     Set,
     To,
     True,

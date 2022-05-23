@@ -87,10 +87,15 @@ grammar! {_cond3: (Vec<(Located<Expr>, Located<Stmt>)>, Option<Located<Stmt>>) =
 grammar! {stmts: Vec<Located<Stmt>> =>
     let [(stmt & stmts) <m> collect | [vec![]]] in [x] return { x }
 }
-grammar! {block: Located<Stmt> =>
+grammar! {expr_block: Located<Stmt> =>
     let [scope_begin & stmts <<scope_end] in [loc stmts]
     return {
         stmts.reverse();
         loc.here(Stmt::Block(stmts))
     }
+}
+
+grammar! {block: Located<Stmt> =>
+    let [expr_block << (next_ln <m> |x| {x.into_inner()} | [()])] in [x]
+    return { x }
 }

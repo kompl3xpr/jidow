@@ -61,6 +61,7 @@ pub enum Expr {
     Leq(Box<Located<Expr>>, Box<Located<Expr>>),
     Geq(Box<Located<Expr>>, Box<Located<Expr>>),
 
+    FnSelf,
     Call(Box<Located<Expr>>, Vec<Located<Expr>>),
     Func {
         params: Vec<Located<String>>,

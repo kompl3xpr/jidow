@@ -5,7 +5,6 @@ pub use error::TokenError;
 const INDENT: i32 = 4;
 
 use crate::locate::Located;
-const NEG_INDENT: i32 = -INDENT;
 
 use self::{
     error::ErrorInfo::{self, *},
@@ -64,32 +63,33 @@ impl<'a> Tokenizer<'a> {
                 Some(i) => i,
             };
 
-            tokens.push(indent.as_ref().map(|_| Token::NextLn));
+            tokens.push(indent.here(Token::NextLn));
             let n = match indent.as_inner() {
                 Token::Indent(n) => *n,
                 _ => unreachable!(),
             };
-            match n as i32 - indent_stack.last().unwrap() {
-                INDENT => {
+            let mut offset = n as i32 - indent_stack.last().unwrap();
+            while offset.abs() >= INDENT {
+                if offset.is_positive() {
                     indent_stack.push(n as i32);
-                    tokens.push(indent.as_ref().map(|_| Token::ScopeBegin));
-                }
-                NEG_INDENT => {
+                    tokens.push(indent.here(Token::ScopeBegin));
+                    offset -= 4;
+                } else {
                     indent_stack.pop();
-                    tokens.push(indent.as_ref().map(|_| Token::ScopeEnd));
+                    tokens.push(indent.here(Token::ScopeEnd));
+                    tokens.push(indent.here(Token::NextLn));
+                    offset += 4;
                 }
-                0 => (),
-                _ => return Err(self.fail(IndentNotWithFourBlank)),
+            }
+            if offset != 0 {
+                return Err(self.fail(IndentNotWithFourBlank));
             }
             tokens.push(token)
         }
-        if let Some(last) = tokens.last().cloned() {
-            if !matches!(last.as_inner(), Token::NextLn) {
-                tokens.push(last.as_ref().map(|_| Token::NextLn));
-            }
-            while let Some(_) = indent_stack.pop() {
-                tokens.push(last.as_ref().map(|_| Token::ScopeEnd));
-            }
+        let last = tokens.last().unwrap().here(());
+        while let Some(_) = indent_stack.pop() {
+            tokens.push(last.here(Token::NextLn));
+            tokens.push(last.here(Token::ScopeEnd));
         }
         Ok(tokens)
     }

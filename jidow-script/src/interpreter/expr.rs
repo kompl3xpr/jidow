@@ -198,6 +198,11 @@ impl<'a> Interpreter<'a> {
                 body,
                 &self,
             ))),
+
+            Expr::FnSelf => match &self.in_func {
+                Some(func) => Ok(Value::Func(func.clone())),
+                None => Err(expr.here(InvalidUseOfSelf))?,
+            }
         }
     }
 }

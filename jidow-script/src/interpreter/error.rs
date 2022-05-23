@@ -13,6 +13,7 @@ pub enum ErrorInfo {
     WriteGlobalVar(String),
     ShadowGlobalVar(String),
     IndexOutOfBounds(i32),
+    InvalidUseOfSelf,
 }
 
 impl Debug for RuntimeError {
