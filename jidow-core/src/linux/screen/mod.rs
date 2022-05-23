@@ -1,4 +1,4 @@
-use crate::{Pos, Color};
+use crate::{Color, Pos};
 
 pub fn color(pos: impl Into<Pos>) -> Option<Color> {
     todo!()

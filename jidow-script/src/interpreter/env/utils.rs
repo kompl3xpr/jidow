@@ -14,7 +14,7 @@ pub fn fmt(args: Vec<Value>) -> Value {
     let mut args = args.into_iter();
     if let Some(Value::Str(mut f)) = args.next() {
         args.for_each(|arg| f = f.replacen("{}", &format!("{:?}", arg), 1));
-        return Value::Str(f)
+        return Value::Str(f);
     }
     Value::Null
 }

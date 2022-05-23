@@ -1,9 +1,8 @@
 mod base;
 mod context;
 mod expr;
-mod stmt;
 mod macros;
-
+mod stmt;
 
 pub mod ast;
 pub mod error;
@@ -13,7 +12,6 @@ pub use {expr::expr as ExpressionParser, stmt::stmt as StatmentParser};
 use crate::{tokenizer::tokens::Token, Located};
 use error::ParseError;
 use std::ops::{BitAnd, BitOr, BitXor, Shl};
-
 
 pub(super) type MaybeParsed<'a, T> = Option<(T, Tokens<'a>)>;
 pub(super) type Tokens<'a> = &'a [Located<Token>];

@@ -46,7 +46,7 @@ impl<'src> Tokenizer<'src> {
                 'h' | 'm' | 's' => match state {
                     State::Zero | State::Dec => return self.duration_state(),
                     _ => return error(c),
-                }
+                },
                 c if c.is_ascii_hexdigit() => match state {
                     State::Hex => State::Hex,
                     _ => return error(c),

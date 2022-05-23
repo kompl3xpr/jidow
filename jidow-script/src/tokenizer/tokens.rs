@@ -38,6 +38,7 @@ pub enum Keyword {
     Return,
     Self_,
     Set,
+    That,
     To,
     True,
     While,

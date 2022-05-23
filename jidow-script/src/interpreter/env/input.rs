@@ -42,7 +42,6 @@ pub fn move_cursor(args: Vec<Value>) -> Value {
     Value::Null
 }
 
-
 pub fn set_cursor_pos(args: Vec<Value>) -> Value {
     if let Some(Value::Array(pos)) = args.get(0) {
         if let (Some(Value::Integer(x)), Some(Value::Integer(y))) = (pos.get(0), pos.get(1)) {
@@ -133,4 +132,3 @@ pub fn sleep(args: Vec<Value>) -> Value {
     }
     Value::Null
 }
-

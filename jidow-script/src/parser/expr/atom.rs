@@ -1,7 +1,13 @@
 use super::expr;
 use crate::{
     locate::Located,
-    parser::{stmt::expr_block, ast::{Expr, Stmt}, base::*, macros::*, Parse},
+    parser::{
+        ast::{Expr, Stmt},
+        base::*,
+        macros::*,
+        stmt::expr_block,
+        Parse,
+    },
     tokens::{Keyword::*, Punct::*},
 };
 
@@ -36,13 +42,12 @@ grammar! {_elems: Vec<Located<Expr>> =>
     let [.Comma>> elems | [vec![]]] in [x] return { x }
 }
 
-
 grammar! {params: Vec<Located<String>> =>
     let [(ident & params) <m> collect | [vec![]]] in [x] return { x }
 }
 
 grammar! {func: Located<Expr> =>
-    let [@Func & params & (.Colon>> (expr <m> |x| {
+    let [@Func & params & (@That>> (expr <m> |x| {
         let loc = x.here(());
         loc.here(Stmt::Return(Box::new(x)))
     } | next_ln>> expr_block))]

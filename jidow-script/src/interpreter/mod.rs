@@ -6,7 +6,7 @@ mod func;
 mod stmt;
 use stmt::ControlFlow;
 
-use crate::{parser::ast::Expr, locate::Located};
+use crate::{locate::Located, parser::ast::Expr};
 
 use self::{error::RuntimeError, func::Function};
 pub mod error;
@@ -27,6 +27,15 @@ impl<'ast> Interpreter<'ast> {
             control: None,
             ret: None,
             in_func: None,
+        }
+    }
+
+    pub fn in_func(f: Function<'ast>) -> Self {
+        Self {
+            in_func: Some(f),
+            env: Env::new(),
+            control: None,
+            ret: None,
         }
     }
 }

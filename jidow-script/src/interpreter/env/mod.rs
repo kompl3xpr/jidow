@@ -15,7 +15,7 @@ pub struct Env<'a> {
 
 impl<'a> Env<'a> {
     pub fn new() -> Self {
-        let frame = vec![vec![]];
+        let frame = vec![];
         let table = HashMap::new();
         Self { frame, table }
     }

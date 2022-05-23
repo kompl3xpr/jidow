@@ -66,5 +66,5 @@ pub enum Expr {
     Func {
         params: Vec<Located<String>>,
         body: Box<Located<Stmt>>,
-    }
+    },
 }

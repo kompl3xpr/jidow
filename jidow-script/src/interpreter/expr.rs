@@ -193,16 +193,16 @@ impl<'a> Interpreter<'a> {
                 }
             }
 
-            Expr::Func { params, body } => Ok(Value::Func(Function::new(
+            Expr::Func { params, body } => Ok(Value::Func(Function::try_new(
                 params.into_iter().map(|x| x.as_inner().as_ref()).collect(),
                 body,
                 &self,
-            ))),
+            )?)),
 
             Expr::FnSelf => match &self.in_func {
                 Some(func) => Ok(Value::Func(func.clone())),
                 None => Err(expr.here(InvalidUseOfSelf))?,
-            }
+            },
         }
     }
 }

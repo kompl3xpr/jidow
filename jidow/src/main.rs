@@ -1,7 +1,7 @@
 #![allow(unused)]
 
 use eframe::{
-    egui::{self, Button, ScrollArea, SidePanel, TextEdit, WidgetText, Slider},
+    egui::{self, Button, ScrollArea, SidePanel, Slider, TextEdit, WidgetText},
     epaint::Color32,
     run_native, App, NativeOptions,
 };
@@ -11,8 +11,8 @@ use std::sync::{
     Arc, Mutex,
 };
 
-mod ui;
 mod script_mng;
+mod ui;
 
 const EXAMPLE: &str = r#"~ Thanks for using Jidow!
 ~ Here are some example codes!

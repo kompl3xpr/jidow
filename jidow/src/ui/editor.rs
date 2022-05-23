@@ -59,7 +59,7 @@ impl Jidow {
                             .interactive(false),
                     );
                 });
-                
+
             ui.add_space(10.0);
             ui.label(WidgetText::from(&*self.message.lock().unwrap()).color(Color32::RED));
         });

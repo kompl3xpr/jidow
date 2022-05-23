@@ -88,11 +88,11 @@ impl<'a> Interpreter<'a> {
                         match control {
                             ControlFlow::Continue => {
                                 scope.control = None;
-                                continue
+                                continue;
                             }
                             ControlFlow::Break => {
                                 scope.control = None;
-                                break
+                                break;
                             }
                             ControlFlow::Return => break,
                         }
@@ -111,11 +111,11 @@ impl<'a> Interpreter<'a> {
                     match control {
                         ControlFlow::Continue => {
                             self.control = None;
-                            continue
+                            continue;
                         }
                         ControlFlow::Break => {
                             self.control = None;
-                            break
+                            break;
                         }
                         ControlFlow::Return => break,
                     }

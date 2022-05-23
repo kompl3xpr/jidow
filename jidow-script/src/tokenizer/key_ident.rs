@@ -31,6 +31,7 @@ pub(super) enum State {
     RE, RET, RETU, RETUR, RETURN,
     SE, SET,
     SEL, SELF,
+    TH, THA, THAT,
     TO,
     TR, TRU, TRUE,
     WH, WHI, WHIL, WHILE,
@@ -72,13 +73,13 @@ impl<'src> Tokenizer<'src> {
                 break;
             }
             state = next_state!{[self state chr]
-                A => 'n' AN,            B => 'e' BE | 'r' BR,  
-                C => 'o' CO,            D => 'o' DO,  
-                E => 'l' EL,            F => 'o' FO | 'a' FA | 'u' FU,  
-                I => 'n' IN | 'f' IF,   L => 'e' LE,  
-                N => 'o' NO,            O => 'r' OR,  
-                R => 'e' RE,            S => 'e' SE,  
-                T => 'o' TO | 'r' TR,   W => 'h' WH,  
+                A => 'n' AN,            B => 'e' BE | 'r' BR,
+                C => 'o' CO,            D => 'o' DO,
+                E => 'l' EL,            F => 'o' FO | 'a' FA | 'u' FU,
+                I => 'n' IN | 'f' IF,   L => 'e' LE,
+                N => 'o' NO,            O => 'r' OR,
+                R => 'e' RE,            S => 'e' SE,
+                T => 'h' TH | 'o' TO | 'r' TR,   W => 'h' WH,
 
                 SE => 't' SET | 'l' SEL,
 
@@ -99,6 +100,7 @@ impl<'src> Tokenizer<'src> {
                 RETURN => !, RE => 't' RET, RET => 'u' RETU, RETU => 'r' RETUR, RETUR => 'n' RETURN,
                 SET => !,
                 SELF => !, SEL => 'f' SELF,
+                THAT => !, TH => 'a' THA, THA => 't' THAT,
                 TO => !,
                 TRUE => !, TR => 'u' TRU, TRU => 'e' TRUE,
                 WHILE => !, WH => 'i' WHI, WHI => 'l' WHIL, WHIL => 'e' WHILE,
@@ -124,6 +126,7 @@ impl<'src> Tokenizer<'src> {
             RETURN => Ok(self.success(Keyword(Return))),
             SET => Ok(self.success(Keyword(Set))),
             SELF => Ok(self.success(Keyword(Self_))),
+            THAT => Ok(self.success(Keyword(That))),
             TO => Ok(self.success(Keyword(To))),
             TRUE => Ok(self.success(Keyword(True))),
             WHILE => Ok(self.success(Keyword(While))),
