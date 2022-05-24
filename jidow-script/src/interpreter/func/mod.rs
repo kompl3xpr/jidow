@@ -75,7 +75,17 @@ impl<'ast> Interpreter<'ast> {
     ) -> Result<Option<&'ast Located<Expr>>, RuntimeError> {
         let args = self.in_func.as_ref().unwrap().params.iter().zip(args);
         args.for_each(|(symbol, val)| self.env.insert(symbol, val));
-        self.exec(self.in_func.as_ref().unwrap().body)?;
+        let stmts = match self.in_func.as_ref().unwrap().body.as_inner() {
+            Stmt::Block(stmts) => stmts,
+            Stmt::Return(expr) => return Ok(Some(expr)),
+            _ => unreachable!(),
+        };
+        for stmt in stmts {
+            self.exec(stmt)?;
+            if let Some(_) = self.control {
+                return Ok(self.ret);
+            }
+        }
         Ok(self.ret)
     }
 }
