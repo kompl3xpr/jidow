@@ -1,3 +1,6 @@
+mod keys;
+use std::process::Command;
+
 pub fn up(key: crate::KeyCode) -> bool {
     todo!()
 }
